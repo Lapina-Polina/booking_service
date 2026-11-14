@@ -1,0 +1,144 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+
+{% block title %}CORE | Календарь{% endblock %}
+
+{% block content %}
+
+<!-- ================================================================= -->
+<!-- СТРАНИЦА КАЛЕНДАРЯ                                                -->
+<!-- ================================================================= -->
+<section class="calendar-page" aria-labelledby="calendar-page-title">
+
+    <!-- ============================================================= -->
+    <!-- ШАПКА: ЗАГОЛОВОК И НАВИГАЦИЯ                                   -->
+    <!-- ============================================================= -->
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+
+        <!-- Левая часть: Заголовок и подзаголовок -->
+        <div style="flex: 1; min-width: 250px;">
+            <!--
+                ФИКС: Принудительный перенос строки через <br>,
+                чтобы заголовок всегда был в 2 ряда, как на Аналитике.
+            -->
+            <h1 id="calendar-page-title" style="margin-bottom: 8px;">
+                {% if is_personal %}Мой<br>календарь{% else %}Календарь<br>команды{% endif %}
+            </h1>
+            <p class="subtitle" style="margin-bottom: 0;">
+                {% if is_personal %}
+                    Ваши предстоящие встречи и бронирования.
+                {% else %}
+                    Обзор занятости переговорных на месяц.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Правая часть: Кнопки управления -->
+        <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px; margin-left: auto; flex-wrap: wrap;">
+
+            <nav class="calendar-nav" aria-label="Навигация по месяцам" style="display: flex; align-items: center; gap: 8px;">
+                <a href="?month={{ prev_month }}" class="btn btn-outline btn-cal-nav" aria-label="Предыдущий месяц" title="Предыдущий месяц">←</a>
+                <span class="calendar-month-label">{{ month_label }}</span>
+                <a href="?month={{ next_month }}" class="btn btn-outline btn-cal-nav" aria-label="Следующий месяц" title="Следующий месяц">→</a>
+
+                {% if current_month != today_month %}
+                    <a href="?month={{ today_month }}" class="btn btn-outline btn-cal-nav" aria-label="Перейти к текущему месяцу">Сегодня</a>
+                {% endif %}
+            </nav>
+
+            <a href="{% url 'room_list' %}" class="btn btn-outline" style="white-space: nowrap;" aria-label="Вернуться на главную страницу">На главную →</a>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- СЕТКА КАЛЕНДАРЯ                                               -->
+    <!-- ============================================================= -->
+    <div class="month-calendar">
+        <div class="calendar-weekdays">
+            <div>ПН</div>
+            <div>ВТ</div>
+            <div>СР</div>
+            <div>ЧТ</div>
+            <div>ПТ</div>
+            <div class="weekend">СБ</div>
+            <div class="weekend">ВС</div>
+        </div>
+
+        {% for week in weeks %}
+            <div class="calendar-week">
+                {% for day in week %}
+                    <div class="calendar-cell
+                        {% if not day.in_month %}out-month{% endif %}
+                        {% if day.is_today %}is-today{% endif %}
+                        {% if day.is_weekend %}is-weekend{% endif %}"
+                        data-date="{{ day.date|date:'Y-m-d' }}"
+                        {% if day.bookings %}
+                            aria-label="{% if day.is_today %}Сегодня, {% endif %}{{ day.date|date:'j E' }}, встреч: {{ day.bookings|length }}"
+                        {% endif %}>
+
+                        <div class="day-number">{{ day.date.day }}</div>
+
+                        {% if day.bookings %}
+                            <div class="day-bookings">
+                                {% for b in day.bookings|slice:":2" %}
+                                    <div class="booking-chip {% if b.is_mine %}mine{% endif %}">
+                                        <span class="chip-time">{{ b.start }}</span>
+                                        <span class="chip-title">{{ b.title }}</span>
+                                    </div>
+                                {% endfor %}
+
+                                {% if day.bookings|length > 2 %}
+                                    <div class="booking-chip more">
+                                        +{{ day.bookings|length|add:"-2" }} ещё
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- ЛЕГЕНДА                                                       -->
+    <!-- ============================================================= -->
+    <div class="calendar-legend">
+        <span class="legend-item">
+            <span class="legend-dot mine" aria-hidden="true"></span>
+            Моя бронь
+        </span>
+        {% if not is_personal %}
+            <span class="legend-item">
+                <span class="legend-dot other" aria-hidden="true"></span>
+                Чужая бронь
+            </span>
+        {% endif %}
+        <span class="legend-item">
+            <span class="legend-dot today" aria-hidden="true"></span>
+            Сегодня
+        </span>
+    </div>
+
+</section>
+
+{{ bookings_data|json_script:"bookings-data" }}
+{% endblock %}
+
+
+<!-- ================================================================= -->
+<!-- МОДАЛЬНОЕ ОКНО                                                    -->
+<!-- ================================================================= -->
+{% block modals %}
+<div class="modal-overlay" id="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="modal-date">
+    <div class="modal-content">
+        <button type="button" class="modal-close" aria-label="Закрыть">
+            <span aria-hidden="true">✕</span>
+        </button>
+        <h2 id="modal-date" style="margin-bottom: 24px; font-size: 20px;"></h2>
+        <div id="modal-bookings"></div>
+    </div>
+</div>
+
+<script src="{% static 'bookings/js/calendar.js' %}"></script>
+{% endblock %}

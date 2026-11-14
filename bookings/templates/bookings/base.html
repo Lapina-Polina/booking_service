@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% comment %}
+    =====================================================================
+    HEAD: мета, заголовок, стили
+    =====================================================================
+    - charset первым: до любых символов в body
+    - viewport: корректный mobile-view
+    - description: SEO + превью в мессенджерах
+    - title: переопределяется через {% block title %} в дочерних
+      шаблонах; дефолт с брендом впереди — чтобы в сниппете
+      поиска было видно CORE
+    =====================================================================
+    {% endcomment %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CORE — сервис бронирования переговорных комнат: просмотр доступных пространств, создание и управление бронированиями, календарь занятости.">
+    <title>{% block title %}CORE | Сервис бронирования переговорных{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}">
+</head>
+<body>
+
+    {% comment %}
+    =====================================================================
+    HEADER: логотип + основная навигация + состояние авторизации
+    =====================================================================
+    - <a class="logo"> ведёт на главную, содержит декоративный
+      шестиугольник (aria-hidden) + текстовый вордмарк "CORE"
+    - <nav> — landmark с aria-label, чтобы не сливаться с nav
+      календаря на /calendar/
+    - aria-current="page" — подсвечивает активный раздел для SR
+    - Logout — POST-форма (Django 5 требует POST для logout),
+      CSRF-токен обязателен
+    =====================================================================
+    {% endcomment %}
+    <header class="vk-header">
+        <div class="header-content">
+
+            {# Логотип-ссылка на главную #}
+            <a href="{% url 'room_list' %}" class="logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                    </svg>
+                </div>
+                <span>CORE</span>
+            </a>
+
+            {# Основная навигация #}
+            <nav class="nav-links" aria-label="Основная навигация">
+                <a href="{% url 'room_list' %}"
+                   class="nav-link"
+                   {% if request.resolver_match.url_name == 'room_list' %}aria-current="page"{% endif %}>
+                    Пространства
+                </a>
+                <a href="{% url 'calendar' %}"
+                   class="nav-link"
+                   {% if request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %}>
+                    Календарь
+                </a>
+
+                {# «Аналитика» — только для staff (см. views.report_view) #}
+                {% if user.is_staff %}
+                    <a href="{% url 'report' %}"
+                       class="nav-link"
+                       {% if request.resolver_match.url_name == 'report' %}aria-current="page"{% endif %}>
+                        Аналитика
+                    </a>
+                {% endif %}
+
+                {# Состояние авторизации #}
+                {% if user.is_authenticated %}
+                    <span style="margin-left: 16px; font-weight: 500; color: var(--text);">
+                        {{ user.username }}
+                    </span>
+                    <form action="{% url 'logout' %}" method="post"
+                          style="display: inline; margin-left: 12px;">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-outline"
+                                style="height: 36px; padding: 0 16px; font-size: 14px; border-radius: 18px;">
+                            Выйти
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}"
+                       class="btn btn-outline"
+                       style="margin-left: 16px; height: 36px; padding: 0 20px; font-size: 14px; border-radius: 18px;">
+                        Войти
+                    </a>
+                {% endif %}
+            </nav>
+
+        </div>
+    </header>
+
+    {% comment %}
+    =====================================================================
+    MAIN: контент конкретной страницы
+    =====================================================================
+    id="main-content" — якорь для будущего skip-link (см. P2 ниже).
+    Класс .container даёт max-width 1200px, центрирование и
+    вертикальные отступы (см. style.css, раздел 8).
+    =====================================================================
+    {% endcomment %}
+        <main class="container" id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Специальный блок для модальных окон (чтобы они не зависали в контейнере) -->
+    {% block modals %}{% endblock %}
+
+    {% comment %}
+    =====================================================================
+    FOOTER: бренд + копирайт + подпись
+    =====================================================================
+    - .footer-logo — только текст "CORE", без иконки: CSS явно
+      скрывает .footer-logo .logo-icon (display: none !important),
+      поэтому иконку убрали из разметки
+    - .footer-sub — мелкая подпись, стилизована в style.css
+    - <footer> по умолчанию имеет role="contentinfo"
+    =====================================================================
+    {% endcomment %}
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo"
+                 style="margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 20px; color: var(--text);">
+                CORE
+            </div>
+            <p style="margin-bottom: 8px;">
+                © 2026 CORE. Сервис бронирования переговорных.
+            </p>
+            <p class="footer-sub">Проект выполнен в рамках VK Education Projects</p>
+        </div>
+    </footer>
+
+</body>
+</html>
+
+{% comment %}
+=====================================================================
+P2 — что можно улучшить в следующих итерациях (не блокеры сдачи):
+=====================================================================
+1) Skip-link для клавиатурной навигации:
+      <a href="#main-content" class="skip-link">К содержанию</a>
+   Требует CSS .skip-link { position: absolute; left: -9999px; }
+   .skip-link:focus { left: 8px; ... }
+   Добавить вместе со стилями в style.css.
+
+2) Inline-стили (на span username, form logout, кнопки Войти/Выйти,
+   footer-logo) вынести в классы .nav-user, .nav-logout-form,
+   .nav-auth-btn, .footer-logo--text и добавить в style.css.
+   Сейчас оставлены inline — работают, но раздувают HTML.
+
+3) Иконка приложения (favicon):
+      <link rel="icon" type="image/svg+xml" href="{% static 'bookings/img/favicon.svg' %}">
+   Нужен сам файл + правило в settings.STATICFILES_DIRS.
+
+4) OpenGraph-мета для превью в мессенджерах:
+      <meta property="og:title" content="CORE">
+      <meta property="og:description" content="...">
+      <meta property="og:image" content="{% static 'bookings/img/og.png' %}">
+   Требует абсолютного URL в og:image — через request.build_absolute_uri
+   в кастомном context_processor.
+
+5) Preload для шрифтов Inter/Inter Tight:
+      <link rel="preload" href="...woff2" as="font" type="font/woff2" crossorigin>
+   Экономит 100–200 мс на первом рендере. Нужен self-hosted шрифт
+   (сейчас грузится с fonts.googleapis.com — см. style.css, раздел 1).
+=====================================================================
+{% endcomment %}

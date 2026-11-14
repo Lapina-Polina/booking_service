@@ -1,0 +1,62 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+
+{% block title %}Редактирование | CORE{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 40px auto; padding: 32px;">
+    <div style="margin-bottom: 24px;">
+        <h2 style="margin-bottom: 8px;">Редактирование брони</h2>
+        <p style="color: var(--text-muted); font-size: 15px; margin: 0;">Внесите изменения и сохраните</p>
+    </div>
+
+    {% if form.errors %}
+        <div style="margin-bottom: 24px; padding: 16px; background: #FEF2F2; color: #991B1B; border-radius: 8px; font-size: 14px; border: 1px solid #FECACA;">
+            {% for field in form %}
+                {% for error in field.errors %}{{ error }}<br>{% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="" class="booking-form" novalidate>
+        {% csrf_token %}
+
+        <!-- Тот же flex-row, что и на главной -->
+        <div class="flex-row">
+            <div class="form-group" style="flex: 1;">
+                <label>Локация</label>
+                {{ form.room }}
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Цель встречи</label>
+                {{ form.title }}
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 24px;">
+            <label>Выберите дату</label>
+            <div class="calendar-grid" id="date-picker"></div>
+            <div style="display: none;">{{ form.start_time }}{{ form.end_time }}</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px;">
+            <div>
+                <label style="display: block; margin-bottom: 12px; font-size: 13px; font-weight: 600; text-transform: uppercase;">Начало</label>
+                <div id="start-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 12px; font-size: 13px; font-weight: 600; text-transform: uppercase;">Окончание</label>
+                <div id="end-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 16px;">
+            <button type="submit" class="btn" style="flex: 1; height: 48px; font-size: 15px;">Сохранить</button>
+            <a href="{% url 'room_list' %}" class="btn btn-outline" style="flex: 1; height: 48px; font-size: 15px;">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script src="{% static 'bookings/js/edit.js' %}"></script>
+{% endblock %}

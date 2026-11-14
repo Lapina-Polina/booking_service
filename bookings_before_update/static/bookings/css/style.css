@@ -1,0 +1,1942 @@
+/* ================================================================
+   CORE — BOOKING SYSTEM STYLESHEET
+   ================================================================
+   Структура:
+   1.  Шрифты
+   2.  Токены дизайна (CSS-переменные)
+   3.  Reset и базовые стили
+   4.  Focus и accessibility
+   5.  Скроллбар и выделение
+   6.  Анимации
+   7.  Toast-уведомления
+   8.  Типографика
+   9.  Header / Nav
+   10. Кнопки
+   11. Карточки
+   12. Формы и ошибки
+   13. Поиск по комнатам
+   14. Кастомный селект
+   15. Пикер даты и времени
+   16. Карточки переговорных
+   17. Таблица расписания
+   18. Страница календаря
+   19. Модальное окно календаря
+   20. Страница редактирования
+   21. Оборудование (amenity-chips)
+   22. Шаги «Как это работает»
+   23. Footer
+   24. Empty states
+   25. Media queries
+   26. Фиксы автозаполнения форм
+   ================================================================ */
+
+
+/* ================================================================
+   1. ШРИФТЫ
+   Inter Tight — для крупных заголовков (h1, h2, лого)
+   Inter      — для всего остального текста
+   display=swap — пока шрифт грузится, показываем системный
+   ================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+
+/* ================================================================
+   2. ТОКЕНЫ ДИЗАЙНА
+   Все цвета, тени, радиусы и easing-функции.
+   ================================================================ */
+:root {
+    /* --- Поверхности --- */
+    --bg: #F8F9FA;
+    --surface: #FFFFFF;
+    --surface-hover: #F4F4F5;
+    --surface-sunken: #F1F3F5;
+
+    /* --- Текст --- */
+    --ink: #111111;
+    --ink-muted: #6B7280;
+    --ink-subtle: #9CA3AF;
+    --ink-inverse: #FFFFFF;
+
+    /* --- Псевдонимы под существующую разметку шаблонов ---
+       В шаблонах используются --text / --text-main / --text-muted,
+       --text-subtle, --radius-md. Определяем их как ссылки на
+       основную палитру — шаблоны можно не трогать. */
+    --text: var(--ink);
+    --text-main: var(--ink);
+    --text-muted: var(--ink-muted);
+    --text-subtle: var(--ink-subtle);
+    --radius-md: var(--r);
+
+    /* --- Акцент --- */
+    --accent: #111111;
+    --accent-hover: #333333;
+    --accent-soft: rgba(17,17,17,0.05);
+    --accent-strong: #000000;
+
+    /* --- Статусы --- */
+    --success: #0F7B4F;
+    --success-bg: #ECFDF5;
+    --success-border: #A7F3D0;
+
+    --danger: #D93025;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
+
+    /* --- Границы --- */
+    --border: rgba(17,17,17,0.08);
+    --border-strong: rgba(17,17,17,0.15);
+
+    /* --- Радиусы --- */
+    --r: 10px;
+    --r-lg: 16px;
+    --r-pill: 999px;
+
+    /* --- Тени --- */
+    --sh-xs: 0 1px 2px rgba(17,17,17,0.04);
+    --sh-sm: 0 1px 3px rgba(17,17,17,0.04), 0 4px 12px -4px rgba(17,17,17,0.05);
+    --sh-md: 0 2px 6px rgba(17,17,17,0.04), 0 12px 24px -8px rgba(17,17,17,0.08);
+    --sh-lg: 0 4px 8px rgba(17,17,17,0.04), 0 24px 48px -12px rgba(17,17,17,0.10);
+
+    /* --- Кривые анимации --- */
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+
+/* ================================================================
+   3. RESET И БАЗОВЫЕ СТИЛИ
+   ================================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+    scroll-behavior: smooth;
+}
+
+/* Сплошной фон, flex-колонка для «прижатого» футера */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+}
+
+
+/* ================================================================
+   4. FOCUS И ACCESSIBILITY
+   ----------------------------------------------------------------
+   WCAG 2.4.7 требует видимый индикатор фокуса для keyboard-навигации.
+   Mouse-focus (клик мышью) индикатор не показывает — это допустимо
+   и является стандартной практикой.
+
+   :focus-visible — псевдокласс, который срабатывает только когда
+   браузер уверен, что это keyboard-навигация (Tab).
+   ================================================================ */
+
+/* Mouse-focus — убираем стандартный outline */
+*:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Keyboard-focus — явный видимый индикатор */
+*:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Для input/textarea/select уже есть собственный индикатор
+   (border-color + box-shadow на :focus) — дублировать outline не нужно */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: none;
+}
+
+
+/* ================================================================
+   5. СКРОЛЛБАР И ВЫДЕЛЕНИЕ ТЕКСТА
+   ================================================================ */
+::selection {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(17,17,17,0.15);
+    border-radius: 8px;
+}
+
+
+/* ================================================================
+   6. АНИМАЦИИ
+   ================================================================ */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes toastSlideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseBorder {
+    0%   { box-shadow: 0 0 0 0 rgba(15,123,79,0.4); }
+    70%  { box-shadow: 0 0 0 6px rgba(15,123,79,0); }
+    100% { box-shadow: 0 0 0 0 rgba(15,123,79,0); }
+}
+
+@keyframes staggerIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ================================================================
+   7. TOAST-УВЕДОМЛЕНИЯ
+   Показываются сверху по центру, исчезают через 6 секунд
+   (логика — в room_list.js). Пустой контейнер скрыт, чтобы не
+   создавать лишний слой поверх интерфейса.
+   ================================================================ */
+.toast-container:empty {
+    display: none !important;
+}
+
+.toast-container {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+}
+
+.toast-message {
+    pointer-events: auto;
+    padding: 12px 20px;
+    border-radius: var(--r);
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-inverse);
+    background: #18181B;
+    box-shadow: var(--sh-lg);
+    animation: toastSlideDown 0.4s var(--ease-out) forwards;
+}
+
+.toast-error {
+    background: var(--danger);
+}
+
+
+/* ================================================================
+   8. ТИПОГРАФИКА
+   h1 — крупный «градиентный» заголовок с background-clip: text
+   h2 — заголовки секций с декоративной точкой через ::before
+   ================================================================ */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 96px 32px 120px;
+    flex: 1 0 auto;
+    animation: fadeInUp 0.8s var(--ease-out) both;
+}
+
+h1 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    background: linear-gradient(180deg, var(--ink) 0%, #52525A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+    max-width: 14ch;
+}
+
+p.subtitle {
+    font-size: 20px;
+    color: var(--ink-muted);
+    max-width: 560px;
+    margin-bottom: 56px;
+}
+
+h2 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+h2::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+    border-radius: 50%;
+}
+
+
+/* ================================================================
+   9. HEADER / NAV
+   Sticky + backdrop-filter — «матовое стекло» при скролле
+   ================================================================ */
+.vk-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow 0.3s;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.03em;
+}
+
+.logo-icon {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.5s var(--ease-spring);
+}
+
+.logo:hover .logo-icon {
+    transform: rotate(180deg) scale(1.1);
+}
+
+.nav-links {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.nav-link {
+    position: relative;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-weight: 500;
+    font-size: 13.5px;
+    padding: 0 12px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    transition: 0.2s;
+}
+
+.nav-link:hover {
+    color: var(--ink);
+}
+
+.nav-links span,
+.nav-links a:not(.nav-link):not(.logo),
+.nav-links button {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 32px !important;
+    font-size: 13.5px !important;
+    padding: 0 12px !important;
+}
+
+.nav-links form {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+}
+
+
+/* ================================================================
+   10. КНОПКИ
+   .btn        — основная (тёмный градиент)
+   .btn-outline — вторичная (белая с рамкой)
+   .btn-action — маленькая служебная (32px) для таблиц
+   .btn-danger — красная для отмены
+   ================================================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 22px;
+    background: linear-gradient(180deg, #2D2D33 0%, #111111 100%);
+    color: var(--ink-inverse);
+    border: none;
+    border-radius: var(--r);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 1px 2px rgba(0,0,0,0.2);
+    transition: 0.3s var(--ease-spring);
+}
+
+.btn:hover {
+    background: linear-gradient(180deg, #3D3D45 0%, #1A1A1A 100%);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 6px 16px rgba(0,0,0,0.15);
+}
+
+.btn:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.btn-outline {
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-xs);
+}
+
+.btn-outline:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-2px) scale(1.02);
+}
+
+.btn-action,
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--sh-xs);
+    transition: 0.2s var(--ease-spring);
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.btn-action:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    color: var(--danger);
+    border-color: rgba(217,48,37,0.18);
+}
+
+.btn-danger:hover {
+    background: var(--danger-bg);
+}
+
+
+/* ================================================================
+   11. КАРТОЧКИ
+   ================================================================ */
+.card {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: 40px;
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-sm);
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    transition: 0.4s var(--ease-out);
+}
+
+.card:hover {
+    box-shadow: var(--sh-md);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+
+/* ================================================================
+   12. ФОРМЫ И ОШИБКИ
+   Плашки ajax-alerts вставляются в #ajax-alerts
+   ================================================================ */
+.form-errors-box,
+.form-success-box {
+    padding: 16px;
+    border-radius: var(--r);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: fadeInUp 0.3s var(--ease-out);
+}
+
+.form-errors-box {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+}
+
+.form-errors-box svg {
+    flex-shrink: 0;
+    color: var(--danger);
+    margin-top: 2px;
+}
+
+.form-success-box {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+}
+
+.form-success-box svg {
+    flex-shrink: 0;
+    color: var(--success);
+    margin-top: 2px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.form-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding-left: 2px;
+    display: flex;
+    align-items: center;
+}
+
+.flex-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.flex-row .form-group {
+    margin-bottom: 0;
+}
+
+.input-field,
+select,
+input[type="text"],
+.custom-select-trigger {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    transition: 0.2s;
+}
+
+.input-field:focus,
+select:focus,
+input:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(17,17,17,0.08);
+    transform: translateY(-1px);
+}
+
+
+/* ================================================================
+   13. ПОИСК ПО КОМНАТАМ
+   Сетка с 5 колонками на десктопе; на <992px перестраивается
+   в 2 колонки, на <600px — в одну.
+   ================================================================ */
+.search-form {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr 1fr auto;
+    gap: 12px;
+    width: 100%;
+    align-items: end;
+}
+
+.search-form .form-group:nth-child(1) { grid-column: 1; grid-row: 1; }
+.search-form .form-group:nth-child(2) { grid-column: 2; grid-row: 1; }
+.search-form .form-group:nth-child(3) { grid-column: 3; grid-row: 1; }
+.search-form .form-group:nth-child(4) { grid-column: 4; grid-row: 1; }
+
+.search-actions {
+    grid-column: 5;
+    grid-row: 1;
+    display: flex;
+    gap: 8px;
+}
+
+.search-actions .btn,
+.search-actions .btn-outline {
+    height: 48px;
+    padding: 0 20px;
+    font-size: 14px;
+    min-width: auto;
+}
+
+.amenity-filter-group {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 8px;
+}
+
+
+/* ================================================================
+   14. КАСТОМНЫЙ СЕЛЕКТ
+   Сделан на div + скрытый нативный <select> (см. room_list.js).
+   Внимание: для полной доступности нужны role="combobox",
+   aria-expanded, навигация стрелками — это JS-доработка,
+   не CSS.
+   ================================================================ */
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+    user-select: none;
+    z-index: 50;
+}
+
+.custom-select-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+}
+
+.custom-select-trigger svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-muted);
+    transition: 0.3s var(--ease-spring);
+}
+
+.custom-select-wrapper.open .custom-select-trigger svg {
+    transform: rotate(180deg) scale(1.1);
+}
+
+.custom-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 6px;
+    background: var(--surface);
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px) scale(0.95);
+    transform-origin: top;
+    transition: 0.3s var(--ease-spring);
+    z-index: 9999;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.custom-select-wrapper.open .custom-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.custom-option {
+    padding: 10px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.custom-option:hover {
+    background: var(--surface-hover);
+    transform: translateX(4px);
+}
+
+.custom-option.selected {
+    background: var(--accent-soft);
+    font-weight: 500;
+}
+
+
+/* ================================================================
+   15. ПИКЕР ДАТЫ И ВРЕМЕНИ
+   Горизонтальная лента дат + сетка 4×N для часов
+   ================================================================ */
+.calendar-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 4px 16px;
+    margin-top: 4px;
+    width: 100%;
+    scrollbar-width: none;
+}
+
+.calendar-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.custom-date-btn {
+    flex: 1 1 0;
+    min-width: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: 0.3s var(--ease-spring);
+}
+
+.custom-date-btn:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--sh-sm);
+}
+
+.custom-date-btn small {
+    font-size: 10px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.custom-date-btn b {
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.custom-date-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: var(--sh-md);
+}
+
+.custom-date-btn.active small,
+.custom-date-btn.active b {
+    color: var(--ink-inverse);
+}
+
+#start-picker,
+#end-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+}
+
+#start-picker button,
+#end-picker button {
+    padding: 10px 0;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s var(--ease-spring);
+}
+
+#start-picker button:hover:not(:disabled),
+#end-picker button:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+#start-picker button.active,
+#end-picker button.active {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    border-color: var(--ink);
+    transform: scale(1.05);
+    box-shadow: var(--sh-sm);
+}
+
+#start-picker button.disabled-slot,
+#end-picker button.disabled-slot {
+    background: var(--surface-sunken);
+    color: var(--ink-subtle);
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+
+/* ================================================================
+   16. КАРТОЧКИ ПЕРЕГОВОРНЫХ
+   Горизонтальный скролл на десктопе, 3 карточки в ряд.
+   На <1100px — 2, на <600px — 1.
+   ================================================================ */
+.rooms-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 24px;
+    padding-bottom: 24px;
+    margin-top: 24px;
+    scrollbar-width: none;
+    max-width: 100%;
+}
+
+.rooms-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.room-card {
+    animation: staggerIn 0.6s var(--ease-out) backwards;
+    flex: 0 0 calc(33.333% - 16px);
+    min-width: 320px;
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--sh-sm);
+    transition: 0.4s var(--ease-spring);
+}
+
+.room-card:hover {
+    box-shadow: var(--sh-lg);
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--border-strong);
+}
+
+.room-image-placeholder {
+    width: 100%;
+    height: 240px;
+    background: var(--surface-sunken);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.room-image-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.7s var(--ease-out);
+}
+
+.room-card:hover .room-image-placeholder img {
+    transform: scale(1.08);
+}
+
+.room-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+.room-name {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    word-break: break-word;
+}
+
+.room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    text-transform: uppercase;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+
+.room-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge-free {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+}
+
+.badge-busy {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+}
+
+.room-card:hover .room-badge {
+    transform: scale(1.05);
+}
+
+.room-info {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+}
+
+.room-desc {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-top: 12px;
+    margin-bottom: 20px;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.room-card:hover .btn-outline {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    border-color: var(--ink);
+}
+
+
+/* ================================================================
+   17. ТАБЛИЦА РАСПИСАНИЯ
+   Фиксированная ширина колонок через проценты.
+   ================================================================ */
+table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    vertical-align: middle;
+    transition: background-color 0.2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    white-space: normal;
+}
+
+th:nth-child(1) { width: 14%; }
+th:nth-child(2) { width: 14%; }
+th:nth-child(3) { width: 26%; }
+th:nth-child(4) { width: 14%; }
+th:nth-child(5) { width: 32%; }
+
+tr:hover td {
+    background: var(--surface-sunken);
+}
+
+.actions-wrapper {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    justify-content: flex-end !important;
+    width: 100%;
+}
+
+.actions-wrapper form {
+    margin: 0 !important;
+    display: flex;
+}
+
+
+/* ================================================================
+   18. СТРАНИЦА КАЛЕНДАРЯ
+   Месячная сетка 7 колонок, «сегодня» — внутренняя тень,
+   выходные — лёгкий розовый тинт.
+   ================================================================ */
+.calendar-page {
+    animation: fadeInUp 0.8s var(--ease-out) both;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px;
+    background: var(--bg);
+    min-height: calc(100vh - 64px - 200px);
+    border-radius: var(--r-lg);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.calendar-month-label {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    min-width: 180px;
+    text-align: center;
+}
+
+.btn-cal-nav {
+    height: 36px;
+    padding: 0 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s var(--ease-spring);
+}
+
+.btn-cal-nav:hover {
+    background: var(--surface-hover);
+    transform: scale(1.05);
+}
+
+.month-calendar {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--sh-sm);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    background: var(--surface-sunken) !important;
+    border-bottom: 1px solid var(--border);
+    width: 100% !important;
+}
+
+.calendar-weekdays > div {
+    padding: 12px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+.calendar-weekdays .weekend {
+    color: var(--danger);
+}
+
+.calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    border-bottom: 1px solid var(--border);
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #FFFFFF !important;
+}
+
+.calendar-week:last-child {
+    border-bottom: none;
+}
+
+.calendar-cell {
+    min-height: 110px;
+    padding: 8px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    background: #FFFFFF !important;
+    color: var(--ink) !important;
+    min-width: 0 !important;
+    transition: background 0.2s;
+}
+
+.calendar-cell:last-child {
+    border-right: none;
+}
+
+.calendar-cell:hover {
+    background: var(--surface-hover) !important;
+}
+
+/* Дни с бронями кликабельны — JS вешает .is-clickable */
+.calendar-cell.is-clickable {
+    cursor: pointer;
+}
+
+.calendar-cell.out-month {
+    opacity: 0.35;
+}
+
+.calendar-cell.is-weekend {
+    background: rgba(217,48,37,0.02) !important;
+}
+
+/* Сегодня — внутренняя тень, чтобы не заливать фон */
+.calendar-cell.is-today {
+    background: transparent !important;
+    box-shadow: inset 0 0 0 2px var(--ink) !important;
+}
+
+.day-number {
+    font-size: 12px;
+    font-weight: 600;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.calendar-cell.is-today .day-number {
+    background: var(--ink);
+    color: #fff;
+}
+
+.day-bookings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.booking-chip {
+    font-size: 10.5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-weight: 500;
+    transition: 0.2s var(--ease-spring);
+    cursor: default;
+}
+
+.booking-chip:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--sh-xs);
+}
+
+.booking-chip.mine {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+    font-weight: 600;
+    animation: pulseBorder 2.5s infinite;
+}
+
+.booking-chip.mine:hover {
+    animation: none;
+    background: #D1FAE5;
+    transform: translateY(-2px) scale(1.02);
+}
+
+.booking-chip.more {
+    background: transparent;
+    color: var(--ink-muted);
+    font-style: italic;
+    border: none;
+}
+
+.chip-time {
+    font-weight: 700;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.chip-title {
+    display: block !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    flex: 1 !important;
+}
+
+.calendar-legend {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    transition: 0.2s;
+    cursor: default;
+}
+
+.legend-item:hover {
+    transform: translateY(-1px);
+    color: var(--ink);
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.legend-dot.mine {
+    background: var(--success);
+    border: 1px solid var(--success-border);
+}
+
+.legend-dot.other {
+    background: var(--surface-sunken);
+}
+
+.legend-dot.today {
+    background: var(--ink);
+    border-radius: 50%;
+}
+
+
+/* ================================================================
+   19. МОДАЛЬНОЕ ОКНО КАЛЕНДАРЯ
+   ----------------------------------------------------------------
+   Открытие: JS добавляет класс .is-open на #calendar-modal.
+   CSS: .modal-overlay.is-open { display: flex; }
+   ================================================================ */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17,17,17,0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 24px;
+}
+
+/* Открытое состояние — управляется через JS-класс */
+.modal-overlay.is-open {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--surface);
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    border-radius: var(--r-lg);
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 24px 64px -12px rgba(0,0,0,0.3);
+    animation: modalPop 0.3s var(--ease-spring) both;
+}
+
+.modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink-muted);
+    background: var(--surface-sunken);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.modal-close:hover {
+    color: var(--ink);
+    background: var(--border-strong);
+    transform: scale(1.1) rotate(90deg);
+}
+
+#modal-date {
+    text-align: center;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 24px !important;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-booking-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 16px;
+    background: var(--surface-sunken);
+    border-radius: var(--r);
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+
+.modal-booking-item:hover {
+    background: var(--surface);
+    box-shadow: var(--sh-sm);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.modal-booking-time {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--sh-xs);
+}
+
+.modal-booking-room {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.modal-booking-title {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    word-break: break-word;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.modal-booking-user {
+    font-size: 12px;
+    color: var(--ink-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.modal-booking-mine {
+    color: var(--success);
+    font-weight: 600;
+}
+
+
+/* ================================================================
+   20. СТРАНИЦА РЕДАКТИРОВАНИЯ
+   Отдельная обёртка .edit-page-wrapper, чтобы не пересекаться
+   с правилами главной.
+   ================================================================ */
+.edit-page-wrapper {
+    max-width: 640px;
+    margin: 96px auto;
+    padding: 40px;
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-sm);
+}
+
+.edit-page-wrapper h2 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.edit-page-wrapper h2::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+    border-radius: 50%;
+}
+
+.edit-page-wrapper select#id_room {
+    display: none !important;
+}
+
+.edit-page-wrapper .form-group {
+    margin-bottom: 20px;
+}
+
+.edit-page-wrapper .flex-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.edit-page-wrapper .flex-row .form-group {
+    margin-bottom: 0;
+}
+
+.edit-page-wrapper input[type="text"] {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.edit-page-wrapper input[type="text"]:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(17,17,17,0.08);
+    transform: translateY(-1px);
+}
+
+.edit-page-wrapper .edit-dates-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.edit-page-wrapper .edit-times-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.edit-page-wrapper .custom-date-btn,
+.edit-page-wrapper .custom-time-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 4px;
+    font-size: 13.5px;
+    cursor: pointer;
+    min-height: 60px;
+    transition: 0.2s var(--ease-spring);
+}
+
+.edit-page-wrapper .custom-date-btn:hover,
+.edit-page-wrapper .custom-time-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+.edit-page-wrapper .custom-date-btn.active,
+.edit-page-wrapper .custom-time-btn.active {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: var(--sh-sm);
+}
+
+.edit-page-wrapper .custom-time-btn.disabled-slot {
+    background-color: var(--surface-sunken) !important;
+    color: var(--ink-subtle) !important;
+    cursor: not-allowed !important;
+    text-decoration: line-through;
+}
+
+.edit-page-wrapper .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+}
+
+.edit-page-wrapper .form-actions .btn {
+    flex: 1;
+}
+
+.edit-page-wrapper .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r);
+    transition: 0.2s;
+}
+
+.edit-page-wrapper .btn-secondary:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+
+/* ================================================================
+   21. ОБОРУДОВАНИЕ (amenity-chips)
+   Чекбоксы спрятаны, вместо них — стилизованные «таблетки».
+   ================================================================ */
+.amenity-filter-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+}
+
+.amenity-chips-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.amenity-chip {
+    margin: 0 !important;
+    cursor: pointer;
+}
+
+.amenity-chip input[type="checkbox"] {
+    display: none;
+}
+
+.amenity-chip span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    transition: 0.25s var(--ease-spring);
+}
+
+.amenity-chip:hover span {
+    border-color: var(--border-strong);
+    color: var(--ink);
+    background: var(--surface-hover);
+    transform: scale(1.05);
+}
+
+.amenity-chip input:checked + span {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+    box-shadow: var(--sh-sm);
+    transform: scale(1.05);
+}
+
+.amenity-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--surface-sunken);
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+
+.amenity-badge:hover {
+    transform: scale(1.05);
+    background: var(--surface-hover);
+}
+
+
+/* ================================================================
+   22. ШАГИ «КАК ЭТО РАБОТАЕТ»
+   ================================================================ */
+.step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    transition: 0.4s var(--ease-spring);
+}
+
+.step-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--sh-md);
+    border-color: var(--border-strong);
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    background: var(--surface-sunken);
+    color: var(--ink);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    transition: 0.4s var(--ease-spring);
+}
+
+.step-card:hover .step-number {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    transform: scale(1.1) rotate(15deg);
+}
+
+.step-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.step-card p {
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+
+/* ================================================================
+   23. FOOTER
+   ================================================================ */
+.site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    padding: 64px 32px;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    text-align: center;
+}
+
+.footer-logo {
+    display: block;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    margin-bottom: 16px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.footer-logo:hover {
+    transform: scale(1.02);
+}
+
+.footer-logo .logo-icon {
+    display: none !important;
+}
+
+/* Мелкая подпись под копирайтом в футере */
+.footer-sub {
+    color: var(--ink-subtle);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+
+/* ================================================================
+   24. EMPTY STATES И БАННЕРЫ ПОИСКА
+   ================================================================ */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 14px;
+}
+
+.search-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 20px;
+    margin-top: 16px;
+    gap: 16px;
+    box-shadow: var(--sh-xs);
+}
+
+.search-banner-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.search-banner-text strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.empty-rooms {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 56px 24px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+    width: 100%;
+    color: var(--ink-muted);
+}
+
+
+/* ================================================================
+   25. MEDIA QUERIES
+   ================================================================ */
+@media (max-width: 1100px) {
+    .room-card {
+        flex: 0 0 calc(50% - 12px) !important;
+        max-width: calc(50% - 12px) !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+    .search-form .form-group:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .search-form .form-group:nth-child(2) { grid-column: 2; grid-row: 1; }
+    .search-form .form-group:nth-child(3) { grid-column: 1; grid-row: 2; }
+    .search-form .form-group:nth-child(4) { grid-column: 2; grid-row: 2; }
+    .search-actions {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        justify-content: flex-start;
+        margin-top: 16px;
+    }
+    .amenity-filter-group {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+    .flex-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .edit-page-wrapper .flex-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 56px 20px 80px;
+    }
+    .calendar-page {
+        padding: 0 16px;
+    }
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+    .search-form .form-group:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .search-form .form-group:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .search-form .form-group:nth-child(3) { grid-column: 1; grid-row: 3; }
+    .search-form .form-group:nth-child(4) { grid-column: 1; grid-row: 4; }
+    .amenity-filter-group { grid-column: 1; grid-row: 5; }
+    .search-actions { grid-column: 1; grid-row: 6; }
+    h1 { font-size: 40px; }
+    p.subtitle { font-size: 17px; margin-bottom: 32px; }
+    .card { padding: 24px; }
+    .room-card {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+    .calendar-cell { min-height: 84px; padding: 6px; }
+    .calendar-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .edit-page-wrapper {
+        margin: 48px auto;
+        padding: 24px;
+    }
+    .edit-page-wrapper .edit-dates-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .edit-page-wrapper .form-actions {
+        flex-direction: column;
+    }
+    .modal-content {
+        max-width: 100%;
+        padding: 28px 20px;
+    }
+}
+
+/* Уважаем системную настройку «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* ================================================================
+   26. ФИКСЫ АВТОЗАПОЛНЕНИЯ ФОРМ (Chrome/Safari)
+   Убирают синюю заливку при автозаполнении.
+   ================================================================ */
+input,
+textarea,
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #111111 !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #111111 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 0 0 4px rgba(17,17,17,0.08) !important;
+}

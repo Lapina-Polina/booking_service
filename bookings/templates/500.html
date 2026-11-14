@@ -1,0 +1,22 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+
+{% block title %}CORE | 500 — Ошибка сервера{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center;">
+    <!-- Градиент для 500-й ошибки -->
+    <h1 style="font-size: clamp(120px, 20vw, 200px); font-weight: 800; line-height: 1; margin-bottom: 20px; background: linear-gradient(90deg, #FF3B30 0%, #A1A1A6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: none;">
+        500
+    </h1>
+    <h2 style="margin-bottom: 16px; justify-content: center; font-size: 28px;">
+        Ошибка на сервере
+    </h2>
+    <p style="color: var(--ink-muted); font-size: 17px; max-width: 450px; margin-bottom: 40px; line-height: 1.6;">
+        Мы уже знаем о проблеме и работаем над её исправлением. Пожалуйста, попробуйте зайти чуть позже.
+    </p>
+    <a href="{% url 'room_list' %}" class="btn" style="padding: 0 32px; font-size: 15px; background: #FF3B30;">
+        Вернуться на главную
+    </a>
+</div>
+{% endblock %}

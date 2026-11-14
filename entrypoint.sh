@@ -1,0 +1,35 @@
+upstream core_web {
+    server web:8000;
+}
+
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 10M;
+
+    location /static/ {
+        alias /var/www/static/;
+        expires 30d;
+        access_log off;
+    }
+
+    location /media/ {
+        alias /var/www/media/;
+        expires 7d;
+        access_log off;
+    }
+
+    location /healthz/ {
+        proxy_pass http://core_web;
+        proxy_set_header Host $host;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://core_web;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
