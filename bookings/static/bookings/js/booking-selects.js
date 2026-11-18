@@ -58,7 +58,6 @@ export function initCustomSelects() {
             opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === idx));
             highlightedIndex = idx;
 
-            // Плавный скролл к опции
             if (idx >= 0 && opts[idx]) {
                 setTimeout(() => {
                     const cRect = list.getBoundingClientRect();
@@ -135,6 +134,8 @@ export function initCustomSelects() {
 
 export function refreshCustomSelect(select) {
     const wrapper = select.nextElementSibling;
+
+    // Защита: если обертка не найдена, просто выходим
     if (!wrapper || !wrapper.classList.contains('custom-select-wrapper')) return;
 
     const triggerSpan = wrapper.querySelector('.custom-select-trigger span');
@@ -146,7 +147,8 @@ export function refreshCustomSelect(select) {
 
     list.innerHTML = '';
     Array.from(select.options).forEach((opt, idx) => {
-        if (!opt.value) return;
+        if (!opt.value) return; // Пропускаем placeholder "Время"
+
         const el = document.createElement('div');
         el.className = 'custom-option' + (opt.selected ? ' selected' : '');
         el.textContent = opt.text;

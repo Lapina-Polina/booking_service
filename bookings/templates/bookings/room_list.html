@@ -4,19 +4,8 @@
 {% block title %}CORE | Пространство для ваших встреч{% endblock %}
 
 {% block content %}
-    <!-- УВЕДОМЛЕНИЯ СВЕРХУ -->
-    <div class="toast-container" id="toast-container">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="toast-message toast-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    </div>
-
-    <div style="margin-bottom: 48px; max-width: 800px;">
-        <h1 style="margin-bottom: 24px;">Пространство для ваших встреч.</h1>
+    <div style="max-width: 800px;">
+        <h1 style="margin-bottom: 20px;">Пространство для ваших встреч.</h1>
         <p class="subtitle">
             Бронируйте переговорные комнаты для презентаций, питчей и командной работы. Всё необходимое для эффективного диалога — в пару кликов.
         </p>
@@ -25,7 +14,7 @@
     <!-- БЛОК ПОИСКА -->
     <div class="card">
         <h2 style="font-size: 20px; margin-bottom: 24px;">Поиск пространства</h2>
-        <form method="get" class="search-form" action="{% url 'room_list' %}#rooms-grid">
+        <form method="get" class="search-form" action="{% url 'room_list' %}">
             <div class="form-group">
                 <label>Размер команды</label>
                 <select name="capacity_range" class="input-field">
@@ -63,12 +52,12 @@
             </div>
 
             <div class="form-group amenity-filter-group">
-                <label>ОБОРУДОВАНИЕ</label>
+                <label>Оборудование</label>
                 <div class="amenity-chips-wrapper">
                     {% for amenity in all_amenities %}
                     <label class="amenity-chip">
                         <input type="checkbox" name="amenities" value="{{ amenity.id }}"
-                               {% if amenity.id|stringformat:"s" in request.GET.amenities %}checked{% endif %}>
+                               {% if amenity.id|stringformat:"s" in selected_amenity_ids %}checked{% endif %}>
                         <span>{{ amenity.name }}</span>
                     </label>
                     {% endfor %}
@@ -77,27 +66,26 @@
 
             <div class="search-actions">
                 <button type="submit" class="btn">Найти</button>
-                <a href="{% url 'room_list' %}" class="btn btn-outline">Сбросить</a>
+                <a href="{% url 'room_list' %}" class="btn-reset-filters">Сбросить</a>
             </div>
         </form>
     </div>
 
-    <!-- КОМНАТЫ -->
+    <!-- ЗАГОЛОВОК ДЛЯ КОМНАТ -->
     <div class="rooms-header" id="rooms-grid">
         <h2 id="rooms-title">Доступные переговорные</h2>
-        {% if search_time_active %}
-            <div class="search-banner">
-                <div class="search-banner-text">
-                    Свободны <strong>{{ display_date|date:"d.m.Y" }}</strong> с <strong>{{ search_start }}</strong> по <strong>{{ search_end }}</strong>
-                </div>
-                <a href="{% url 'room_list' %}" class="btn btn-outline btn-reset-time">Сбросить время</a>
-            </div>
-        {% endif %}
     </div>
 
+    <!-- СЕТКА КОМНАТ -->
     <div class="rooms-grid">
         {% if not rooms %}
         <div class="empty-rooms">
+            <div class="premium-empty-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
             <h3>Ничего не найдено</h3>
             <p>
                 {% if search_time_active %}
@@ -106,7 +94,7 @@
                     Комнат по выбранным фильтрам не нашлось.
                 {% endif %}
             </p>
-            <a href="{% url 'room_list' %}" class="btn btn-outline" style="margin-top: 16px;">Сбросить фильтры</a>
+            <a href="{% url 'room_list' %}" class="btn btn-outline btn-reset-filters" style="margin-top: 16px;">Сбросить фильтры</a>
         </div>
         {% endif %}
 
@@ -119,6 +107,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
                     {% endif %}
                 </div>
+
                 <div class="room-content">
                     <div class="room-header">
                         <span class="room-name">{{ room.name }}</span>
@@ -128,12 +117,14 @@
                             <span class="room-badge badge-free">Свободна</span>
                         {% endif %}
                     </div>
+
                     <div class="room-info">До {{ room.capacity }} чел.</div>
                     {% if room.location %}<div class="room-info">{{ room.location }}</div>{% endif %}
+
                     {% if room.description %}<div class="room-desc">{{ room.description }}</div>{% endif %}
 
                     {% if room.amenities.all %}
-                    <div class="room-amenities" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+                    <div class="room-amenities">
                         {% for amenity in room.amenities.all %}
                             <span class="amenity-badge">{{ amenity.name }}</span>
                         {% endfor %}
@@ -146,63 +137,111 @@
         {% endfor %}
     </div>
 
-    <!-- ФОРМА БРОНИРОВАНИЯ (AJAX) -->
+    <!-- БЛОК "НАШИ ПРАВИЛА" -->
+    <div class="rules-section">
+        <h2 style="text-align: center; margin-bottom: 40px;">Наши правила</h2>
+        <div class="rules-grid">
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <h3>До 4 часов</h3>
+                <p>Одну комнату можно забронировать максимум на 4 часа за один раз.</p>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </div>
+                <h3>До 3 броней в день</h3>
+                <p>Максимум 3 активные брони на одного пользователя в сутки.</p>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </div>
+                <h3>Вовремя освобождайте</h3>
+                <p>Завершайте встречу точно по времени, чтобы не задерживать других.</p>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </div>
+                <h3>Отменяйте заранее</h3>
+                <p>Если планы изменились, отмените бронь, чтобы слот достался коллегам.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФОРМА БРОНИРОВАНИЯ -->
     <div class="card" id="booking-form">
         <div style="margin-bottom: 24px;">
             <h2 style="margin-bottom: 8px;">Бронирование комнаты</h2>
-            <p style="color: var(--text-muted); font-size: 15px; margin: 0;">Выберите удобное пространство, дату и время для вашей встречи.</p>
         </div>
 
-        <!-- СЮДА ВЫВОДЯТСЯ ОШИБКИ И УСПЕХИ AJAX -->
-        <div id="ajax-alerts"></div>
+        <div id="ajax-alerts">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if 'error' in message.tags %}form-errors-box{% else %}form-success-box{% endif %}"
+                         role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}"
+                         data-tags="{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% if form.non_field_errors %}
+                <div class="form-errors-box" role="alert" data-tags="error">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+        </div>
 
-        <form method="post" class="booking-form" id="booking-form-ajax" novalidate>
+        <form method="post" action="/?date={{ filter_date }}" class="booking-form" id="booking-form-ajax" novalidate>
             {% csrf_token %}
 
             <div class="flex-row">
-                <div class="form-group">
+                <div class="form-group {% if form.room.errors %}has-error{% endif %}">
                     <label>Локация</label>
-                    {{ form.room }}
-                    {% if form.room.errors %}
-                        <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ form.room.errors.0 }}</span>
-                    {% endif %}
+                    <div class="custom-select-wrapper" id="custom-room-select">
+                        <div class="custom-select-trigger">
+                            <span id="room-trigger-text">Выберите переговорную</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        <div class="custom-options">
+                            {% for r in form.room.field.queryset %}
+                                <div class="custom-option" data-value="{{ r.id }}">{{ r.name }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div style="display: none;">{{ form.room }}</div>
+                    {% if form.room.errors %}<span class="field-error">{{ form.room.errors.0 }}</span>{% endif %}
                 </div>
-                <div class="form-group">
+                <div class="form-group {% if form.title.errors %}has-error{% endif %}">
                     <label>Цель встречи</label>
                     {{ form.title }}
-                    {% if form.title.errors %}
-                        <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ form.title.errors.0 }}</span>
-                    {% endif %}
+                    {% if form.title.errors %}<span class="field-error">{{ form.title.errors.0 }}</span>{% endif %}
                 </div>
             </div>
 
-            <div class="format-info" style="background: var(--surface-sunken); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 24px; border: 1px solid var(--border);">
-                <div style="font-weight: 600; font-size: 14px;">Оптимальный формат</div>
-                <div style="font-size: 13px; color: var(--ink-muted);">Оптимальный тайм-слот — до 4 часов. Цените время коллег.</div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 24px;">
+            <div class="form-group time-error-group {% if form.start_time.errors or form.end_time.errors %}has-error{% endif %}" style="margin-bottom: 24px;">
                 <label>Выберите дату</label>
                 <div class="calendar-grid" id="date-picker"></div>
-
                 {% if form.start_time.errors or form.end_time.errors %}
-                    <span style="color: var(--danger); font-size: 12px; margin-top: 8px; display: block;">
+                    <span class="field-error" style="margin-top: 8px;">
                         {% if form.start_time.errors %}{{ form.start_time.errors.0 }}{% endif %}
                         {% if form.end_time.errors %} {{ form.end_time.errors.0 }}{% endif %}
                     </span>
                 {% endif %}
-
                 <div style="display: none;">{{ form.start_time }}{{ form.end_time }}</div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px;">
-                <div>
-                    <label style="display: block; margin-bottom: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-muted);">Начало</label>
-                    <div id="start-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+            <div class="time-picker-row">
+                <div class="time-picker-col">
+                    <label>Начало</label>
+                    <div id="start-picker" class="time-scroll-col"></div>
                 </div>
-                <div>
-                    <label style="display: block; margin-bottom: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-muted);">Окончание</label>
-                    <div id="end-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+                <div class="time-picker-col">
+                    <label>Окончание</label>
+                    <div id="end-picker" class="time-scroll-col"></div>
                 </div>
             </div>
 
@@ -213,10 +252,9 @@
     </div>
 
     <!-- ТАБЛИЦА РАСПИСАНИЯ -->
-    <div class="card" id="schedule" style="margin-top: 48px;">
-        <!-- ОБЕРТКА ДЛЯ AJAX-ОБНОВЛЕНИЯ -->
+    <div class="card" id="schedule">
         <div id="schedule-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+            <div class="schedule-header-row">
                 <div>
                     {% if filter_date == today_date %}
                         <h2 style="margin-bottom: 0;">Расписание на сегодня</h2>
@@ -225,90 +263,88 @@
                     {% endif %}
                 </div>
 
-                <!-- Кнопки навигации по дням (добавлен класс schedule-nav-btn) -->
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div class="schedule-nav-wrapper">
                     {% if filter_date != today_date %}
-                        <a href="?date={{ today_date }}" class="btn-action schedule-nav-btn" style="height: 36px; padding: 0 12px; font-size: 13px;">Сегодня</a>
+                        <a href="?date={{ today_date }}" class="btn-action schedule-nav-btn" data-date="{{ today_date }}" style="height: 36px; padding: 0 12px; font-size: 13px;">Сегодня</a>
                     {% endif %}
 
                     {% if prev_date %}
-                        <a href="?date={{ prev_date }}" class="btn-action schedule-nav-btn" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Предыдущий день">←</a>
+                        <a href="?date={{ prev_date }}" class="btn-action schedule-nav-btn" data-date="{{ prev_date }}" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Предыдущий день">←</a>
                     {% else %}
                         <span class="btn-action" style="height: 36px; width: 36px; padding: 0; justify-content: center; opacity: 0.4; cursor: not-allowed;">←</span>
                     {% endif %}
 
                     {% if next_date %}
-                        <a href="?date={{ next_date }}" class="btn-action schedule-nav-btn" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Следующий день">→</a>
+                        <a href="?date={{ next_date }}" class="btn-action schedule-nav-btn" data-date="{{ next_date }}" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Следующий день">→</a>
                     {% else %}
                         <span class="btn-action" style="height: 36px; width: 36px; padding: 0; justify-content: center; opacity: 0.4; cursor: not-allowed;">→</span>
                     {% endif %}
                 </div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Время</th>
-                        <th>Пространство</th>
-                        <th>Цель встречи</th>
-                        <th>Инициатор</th>
-                        <th>Управление</th>
-                    </tr>
-                </thead>
-                <tbody id="bookings-table-body">
-                    {% for booking in bookings %}
-                    <tr id="booking-row-{{ booking.id }}">
-                        <td><strong style="font-variant-numeric: tabular-nums;">{{ booking.start_time|date:"H:i" }} — {{ booking.end_time|date:"H:i" }}</strong></td>
-                        <td>{{ booking.room.name }}</td>
-                        <td title="{{ booking.title }}">
-                            {% if user == booking.user or user.is_staff %}
+            <div class="schedule-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Пространство</th>
+                            <th>Цель встречи</th>
+                            <th>Инициатор</th>
+                            <th>Управление</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body">
+                        {% for booking in bookings %}
+                        <tr id="booking-row-{{ booking.id }}">
+                            <td><strong style="font-variant-numeric: tabular-nums;">{{ booking.start_time|date:"H:i" }} — {{ booking.end_time|date:"H:i" }}</strong></td>
+                            <td>{{ booking.room.name }}</td>
+                            <td title="{{ booking.title }}">
                                 <div style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;">
                                     {{ booking.title|default:"Встреча" }}
                                 </div>
-                            {% else %}
-                                <em style="color: var(--ink-subtle);">Занято</em>
-                            {% endif %}
-                        </td>
-                        <td style="color: var(--ink-muted); font-size: 13px;">{% if booking.user %}{{ booking.user.username }}{% else %}Гость{% endif %}</td>
-                        <td>
-                            <div class="actions-wrapper">
-                                {% if user == booking.user or user.is_staff %}
-                                    <a href="{% url 'add_to_google_calendar' booking.id %}" target="_blank" class="btn-action" title="Добавить в Google Calendar">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                        В календарь
+                            </td>
+                            <td style="color: var(--ink-muted); font-size: 13px;">{% if booking.user %}{{ booking.user.username }}{% else %}Гость{% endif %}</td>
+                            <td>
+                                <div class="actions-wrapper">
+                                    <a href="{% url 'add_to_google_calendar' booking.id %}" target="_blank" class="action-icon-btn" data-tooltip="В календарь">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                                     </a>
-                                    <a href="{% url 'edit_booking' booking.id %}" class="btn-action">Изменить</a>
-
-                                    <!-- ВАЖНО: кнопка отмены (теперь работает через AJAX без перезагрузки) -->
-                                    <form method="post" action="{% url 'cancel_booking' booking.id %}" class="cancel-form" style="margin: 0;">
+                                    <a href="{% url 'edit_booking' booking.id %}" class="action-icon-btn" data-tooltip="Изменить">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    </a>
+                                    <form method="post" action="{% url 'cancel_booking' booking.id %}" class="cancel-form" style="margin: 0; display: flex;">
                                         {% csrf_token %}
-                                        <button type="submit" class="btn-danger">Отменить</button>
+                                        <button type="submit" class="action-icon-btn danger" data-tooltip="Отменить">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                        </button>
                                     </form>
-
-                                {% else %}
-                                    <span style="color: var(--ink-subtle); font-size: 13px;">—</span>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" style="padding: 0;">
-                            <div class="empty-state">
-                                <p>На этот день броней пока нет. Самое время запланировать встречу.</p>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="empty-row">
+                            <td colspan="5">
+                                <div class="premium-empty-state">
+                                    <div class="premium-empty-icon">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                    </div>
+                                    <h3>На этот день у вас пока нет броней</h3>
+                                    <p>Самое время запланировать встречу, собрать команду и забронировать переговорную.</p>
+                                    <a href="#booking-form" class="btn">Забронировать</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <!-- БЛОК "КАК ЭТО РАБОТАЕТ" -->
-    <div style="margin-top: 80px; margin-bottom: 40px;">
+    <div>
         <h2 style="text-align: center; margin-bottom: 40px;">Как это работает</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="how-it-works-grid">
             <div class="step-card">
                 <div class="step-number">1</div>
                 <h3>Выберите пространство</h3>
@@ -326,8 +362,5 @@
             </div>
         </div>
     </div>
-
-    <script src="{% static 'bookings/js/room_list.js' %}"></script>
-    <script src="{% static 'bookings/js/scroll_reveal.js' %}"></script>
 
 {% endblock %}

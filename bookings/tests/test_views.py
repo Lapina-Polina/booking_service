@@ -32,17 +32,16 @@ class RoomListViewTests(TestCase):
         self.assertContains(response, 'R2')
 
     def test_capacity_filter_small(self):
-        Room.objects.create(name='BIG', capacity=20)
         response = self.client.get(reverse('room_list'), {'capacity_range': 'small'})
-        self.assertContains(response, 'R1')
-        self.assertNotContains(response, 'R2')
-        self.assertNotContains(response, 'BIG')
+        names = [r.name for r in response.context['rooms']]
+        self.assertIn('R1', names)
+        self.assertNotIn('R2', names)
 
     def test_capacity_filter_large(self):
-        Room.objects.create(name='BIG', capacity=20)
         response = self.client.get(reverse('room_list'), {'capacity_range': 'large'})
-        self.assertContains(response, 'BIG')
-        self.assertNotContains(response, 'R1')
+        names = [r.name for r in response.context['rooms']]
+        self.assertIn('R2', names)
+        self.assertNotIn('R1', names)
 
     def test_invalid_date_shows_warning(self):
         response = self.client.get(reverse('room_list'), {'date': 'not-a-date'})

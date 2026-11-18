@@ -1,8 +1,0 @@
-[
-  {"model": "bookings.amenity", "pk": 1, "fields": {"name": "Проектор"}},
-  {"model": "bookings.amenity", "pk": 2, "fields": {"name": "Маркерная доска"}},
-  {"model": "bookings.amenity", "pk": 3, "fields": {"name": "Видеоконференцсвязь"}},
-  {"model": "bookings.amenity", "pk": 4, "fields": {"name": "Флипчарт"}},
-  {"model": "bookings.amenity", "pk": 5, "fields": {"name": "Телевизор"}},
-  {"model": "bookings.amenity", "pk": 6, "fields": {"name": "Wi-Fi"}}
-]

@@ -1,120 +1,91 @@
 {% extends 'bookings/base.html' %}
+{% load static %}
 
 {% block title %}Регистрация | CORE{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 400px; margin: 80px auto;">
+<div class="auth-wrapper">
+    <div class="card auth-card">
 
-    <!-- ФИКС: Центрируем точку и текст заголовка -->
-    <h2 style="text-align: center; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; gap: 10px;">
-        Создать аккаунт
-    </h2>
-    <p style="text-align: center; color: var(--text-muted); margin-bottom: 32px; font-size: 14px;">
-        Присоединяйтесь к инфраструктуре лидеров
-    </p>
+        <h2 style="text-align: left; margin-bottom: 8px; font-size: 28px;">Создать аккаунт</h2>
+        <p style="text-align: left; color: var(--ink-muted); margin-bottom: 32px; font-size: 15px;">Присоединяйтесь к инфраструктуре лидеров</p>
 
-    <!-- ============================================================= -->
-    <!-- ФИКС: Выводим ТОЛЬКО общие ошибки формы (например, пароли не  -->
-    <!-- совпадают). Ошибки конкретных полей выводятся под полями.     -->
-    <!-- ============================================================= -->
-    {% if form.non_field_errors %}
-        <div style="margin-bottom: 24px; padding: 16px; background: #FEF2F2; color: #991B1B; border-radius: 8px; font-size: 14px; border: 1px solid #FECACA;">
-            {% for error in form.non_field_errors %}
-                {{ error }}<br>
-            {% endfor %}
-        </div>
-    {% endif %}
+        <!-- ОБЩАЯ ОШИБКА -->
+        {% if form.non_field_errors %}
+            <div class="form-errors-box" style="margin-bottom: 24px;">
+                {% for error in form.non_field_errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-    <form method="post" novalidate>
-        {% csrf_token %}
+        <form method="post" novalidate>
+            {% csrf_token %}
 
-        <!-- ПОЛЕ: ИМЯ ПОЛЬЗОВАТЕЛЯ -->
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label for="id_username">Имя пользователя</label>
-            <input type="text" name="username" id="id_username" class="input-field" required autofocus autocomplete="off">
-            {% if form.username.errors %}
-                <span style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.username.errors.0 }}</span>
-            {% endif %}
-        </div>
+            <!-- ПОЛЕ: ИМЯ ПОЛЬЗОВАТЕЛЯ -->
+            <div class="form-group {% if form.username.errors %}has-error{% endif %}" style="margin-bottom: 20px;">
+                <label for="id_username">Имя пользователя</label>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <input type="text" name="username" id="id_username" class="input-field" required autofocus autocomplete="off" placeholder="Придумайте логин" value="{{ form.username.value|default:'' }}">
+                </div>
+                {% if form.username.errors %}
+                    <span class="field-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
 
-        <!-- ПОЛЕ: EMAIL -->
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label for="id_email">Email</label>
-            <input type="email" name="email" id="id_email" class="input-field" required autocomplete="email" placeholder="you@example.com">
-            {% if form.email.errors %}
-                <span style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.email.errors.0 }}</span>
-            {% endif %}
-        </div>
+            <!-- ПОЛЕ: EMAIL -->
+            <div class="form-group {% if form.email.errors %}has-error{% endif %}" style="margin-bottom: 20px;">
+                <label for="id_email">Email</label>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <input type="email" name="email" id="id_email" class="input-field" required autocomplete="email" placeholder="you@example.com" value="{{ form.email.value|default:'' }}">
+                </div>
+                {% if form.email.errors %}
+                    <span class="field-error">{{ form.email.errors.0 }}</span>
+                {% endif %}
+            </div>
 
-        <!-- ПОЛЕ: ПАРОЛЬ -->
-        <div class="form-group" style="margin-bottom: 20px; position: relative;">
-            <label for="id_password1">Пароль</label>
-            <input type="password" name="password1" id="id_password1" class="input-field" required style="padding-right: 44px;" autocomplete="new-password">
+            <!-- ПОЛЕ: ПАРОЛЬ -->
+            <div class="form-group {% if form.password1.errors %}has-error{% endif %}" style="margin-bottom: 20px;">
+                <label for="id_password1">Пароль</label>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <input type="password" name="password1" id="id_password1" class="input-field" required autocomplete="new-password" placeholder="Придумайте пароль">
+                    <button type="button" class="toggle-password" data-target="id_password1" aria-label="Показать пароль">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                    <span class="field-error">{{ form.password1.errors.0 }}</span>
+                {% endif %}
+            </div>
 
-            <span class="toggle-password" data-target="id_password1" style="position: absolute; right: 14px; top: 38px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center;">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-            </span>
+            <!-- ПОЛЕ: ПОДТВЕРЖДЕНИЕ ПАРОЛЯ -->
+            <div class="form-group {% if form.password2.errors %}has-error{% endif %}" style="margin-bottom: 28px;">
+                <label for="id_password2">Подтвердите пароль</label>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <input type="password" name="password2" id="id_password2" class="input-field" required autocomplete="new-password" placeholder="Повторите пароль">
+                    <button type="button" class="toggle-password" data-target="id_password2" aria-label="Показать пароль">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                    <span class="field-error">{{ form.password2.errors.0 }}</span>
+                {% endif %}
+            </div>
 
-            {% if form.password1.errors %}
-                <span style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.password1.errors.0 }}</span>
-            {% endif %}
-        </div>
+            <!-- КНОПКА ОТПРАВКИ -->
+            <button type="submit" class="btn" style="width: 100%; height: 48px; font-size: 15px;">
+                Создать аккаунт
+            </button>
+        </form>
 
-        <!-- ПОЛЕ: ПОДТВЕРЖДЕНИЕ ПАРОЛЯ -->
-        <div class="form-group" style="margin-bottom: 28px; position: relative;">
-            <label for="id_password2">Подтвердите пароль</label>
-            <input type="password" name="password2" id="id_password2" class="input-field" required style="padding-right: 44px;" autocomplete="new-password">
-
-            <span class="toggle-password" data-target="id_password2" style="position: absolute; right: 14px; top: 38px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center;">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-            </span>
-
-            {% if form.password2.errors %}
-                <span style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.password2.errors.0 }}</span>
-            {% endif %}
-        </div>
-
-        <!-- КНОПКА ОТПРАВКИ -->
-        <button type="submit" class="btn" style="width: 100%; height: 48px; font-size: 15px;">
-            Создать аккаунт
-        </button>
-    </form>
-
-    <p style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-muted);">
-        Уже есть аккаунт? <a href="{% url 'login' %}" style="color: var(--text-main); font-weight: 600; text-decoration: none;">Войти</a>
-    </p>
+        <p style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-muted);">
+            Уже есть аккаунт? <a href="{% url 'login' %}" class="auth-link">Войти</a>
+        </p>
+    </div>
 </div>
 
-<style>
-    input:-webkit-autofill,
-    input:-webkit-autofill:hover,
-    input:-webkit-autofill:focus,
-    input:-webkit-autofill:active {
-        -webkit-box-shadow: 0 0 0 30px white inset !important;
-        -webkit-text-fill-color: var(--text-main) !important;
-        transition: background-color 5000s ease-in-out 0s;
-    }
-</style>
-
-<script>
-    document.querySelectorAll('.toggle-password').forEach(span => {
-        span.addEventListener('click', function() {
-            const targetId = this.getAttribute('data-target');
-            const input = document.getElementById(targetId);
-            if (input.type === 'password') {
-                input.type = 'text';
-                this.style.color = 'var(--text-main)';
-            } else {
-                input.type = 'password';
-                this.style.color = 'var(--text-muted)';
-            }
-        });
-    });
-</script>
 {% endblock %}

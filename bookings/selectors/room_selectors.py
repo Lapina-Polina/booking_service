@@ -19,7 +19,7 @@ def get_filtered_rooms(capacity_range=None, amenity_ids=None):
             Любое другое значение (включая None) — без фильтра по вместимости.
         amenity_ids: list[int] | None. ID оборудования. Если передан
             непустой список, остаются только комнаты, у которых есть
-            хотя бы одно из указанных удобств. None или [] — без фильтра.
+            ВСЕ указанные удобства (логика "И"). None или [] — без фильтра.
 
     Returns:
         QuerySet[Room], отсортированный по (capacity, name).
@@ -27,8 +27,8 @@ def get_filtered_rooms(capacity_range=None, amenity_ids=None):
     Notes:
         - prefetch_related("amenities") — чтобы при рендере карточки
           комнаты не было N+1 на бейджах оборудования.
-        - .distinct() при фильтре по M2M обязателен: без него комната,
-          подходящая по двум amenities, попадёт в результат дважды.
+        - Цикл по amenity_ids вместо __in обеспечивает логику "И"
+          (комната должна иметь каждое из выбранных удобств).
     """
     rooms = (
         Room.objects
@@ -36,9 +36,13 @@ def get_filtered_rooms(capacity_range=None, amenity_ids=None):
         .prefetch_related("amenities")
     )
 
+    # Фильтр по оборудованию (Логика "И" — должны быть ВСЕ выбранные)
     if amenity_ids:
-        rooms = rooms.filter(amenities__id__in=amenity_ids).distinct()
+        for amenity_id in amenity_ids:
+            rooms = rooms.filter(amenities__id=amenity_id)
+        rooms = rooms.distinct()
 
+    # Фильтр по вместимости
     if capacity_range == "small":
         rooms = rooms.filter(capacity__lte=4)
     elif capacity_range == "medium":

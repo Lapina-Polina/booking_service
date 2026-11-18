@@ -99,24 +99,23 @@ def room_list(request):
             pass
 
     # --- Брони дня и разметка комнат «Занята / Свободна» ---
-    bookings_qs = get_bookings_for_day(filter_date)
+    all_bookings = list(get_bookings_for_day(filter_date))
     work_start = timezone.make_aware(datetime.combine(filter_date, WORK_DAY_START))
     work_end = timezone.make_aware(datetime.combine(filter_date, WORK_DAY_END))
 
-    # Маскируем названия чужих встреч для обычных пользователей.
-    # Мутируем b.title в памяти — объект используется только для рендера
-    # и нигде не сохраняется. Staff и владелец видят настоящее название.
-    # Так шаблон ({{ b.title }}) остаётся без изменений — правка чисто
-    # на стороне бэкенда.
     is_auth = request.user.is_authenticated
     is_staff_user = is_auth and request.user.is_staff
     current_user_id = request.user.id if is_auth else None
 
+    # bookings_by_room — ВСЕ брони дня (для бейджа занятости),
+    # visible_bookings — только те, что пользователь вправе видеть в расписании.
     bookings_by_room: dict = {}
-    for b in bookings_qs:
+    visible_bookings = []
+    for b in all_bookings:
         owns = is_staff_user or (b.user_id == current_user_id)
         if owns:
             b.title = b.title or "Встреча"
+            visible_bookings.append(b)
         else:
             b.title = "Занято"
         bookings_by_room.setdefault(b.room_id, []).append(b)
@@ -176,7 +175,7 @@ def room_list(request):
                 },
             })
     else:
-        form = BookingForm(user=request.user, rooms_queryset=rooms)
+        form = BookingForm(user=request.user, rooms_queryset=Room.objects.order_by("capacity"))
 
     # --- Опции и навигация по дням ---
     date_options = []
@@ -193,7 +192,7 @@ def room_list(request):
 
     context = {
         "rooms": rooms_list,
-        "bookings": bookings_qs,
+        "bookings": visible_bookings,
         "form": form,
         "all_amenities": all_amenities,
         "filter_date": filter_date.strftime("%Y-%m-%d"),

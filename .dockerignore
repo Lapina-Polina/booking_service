@@ -16,7 +16,6 @@ ENV/
 *.sqlite3
 db.sqlite3
 staticfiles/
-media/
 
 # Env & secrets
 .env
@@ -38,3 +37,7 @@ Thumbs.db
 Dockerfile
 docker-compose.yml
 .dockerignore
+
+# Docs & backups
+docs/
+*.bak

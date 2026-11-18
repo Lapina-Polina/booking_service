@@ -1,250 +1,37 @@
-/* ==========================================================================
-   CORE MOBILE UI — THE MILLION DOLLAR LOOK (ИСПРАВЛЕННЫЙ)
-   ========================================================================== */
-
 @media screen and (max-width: 1024px) {
+    .container { padding-inline: 20px; }
+    .card, .room-card { background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 20px; }
+    .rooms-grid { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 0 20px 24px 20px; margin: 0 -20px; width: calc(100% + 40px); mask-image: linear-gradient(to right, black 85%, transparent 100%); }
+    .room-card { flex: 0 0 85vw; max-width: 320px; scroll-snap-align: center; }
+    .time-picker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    #start-picker, #end-picker { height: 200px; background: var(--surface-hover); border-radius: 16px; mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); }
+    #start-picker button, #end-picker button { color: var(--ink-muted); font-weight: 500; border-radius: 12px; }
+    #start-picker button.active, #end-picker button.active { background: var(--surface-solid); color: var(--ink); box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: scale(1.05); }
+    .card table, .card thead, .card tbody, .card th, .card td, .card tr { display: block; width: 100%; }
+    .card thead { display: none; }
+    .card tr:not(.empty-row) { margin-bottom: 16px; padding: 20px; background: var(--surface-solid); border-radius: 16px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+    .card td { display: flex; justify-content: space-between; border: none; padding: 0; }
+    .vk-header { background: var(--bg-base); backdrop-filter: none; }
+    .header-content { padding-inline: 20px; height: 60px; }
+    .header-user { display: none; }
+    .nav-links { overflow-x: auto; white-space: nowrap; mask-image: linear-gradient(to right, black 90%, transparent 100%); }
+}
 
-    :root {
-        --m-pad: 20px;
-        --m-radius: 24px;
-        --m-radius-sm: 16px;
-        --r-pill: 99px;
-        --silk-ease: cubic-bezier(0.22, 1, 0.36, 1);
-        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-        --glass-bg: rgba(255, 255, 255, 0.03);
-        --glass-border: rgba(255, 255, 255, 0.06);
-        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        --deep-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.9), 0 10px 20px -5px rgba(0, 0, 0, 0.5);
-        --safe-bottom: env(safe-area-inset-bottom, 24px);
-
-        /* ФИКС 1: Принудительно белый текст, чтобы не пропадал в светлой теме */
-        --ink: #F5F5F7 !important;
-        --ink-muted: #A1A1A6 !important;
-        --surface-solid: #1C1C1E !important;
-        --line: rgba(255,255,255,0.08) !important;
-    }
-
-    html, body {
-        overflow-x: hidden !important;
-        width: 100% !important;
-        max-width: 100vw !important;
-        -webkit-tap-highlight-color: transparent;
-        background-color: #050505 !important;
-        color: var(--ink) !important;
-        -webkit-font-smoothing: antialiased;
-        color-scheme: dark;
-    }
-
-    /* 1. ШЕЛКОВЫЙ ПЕРЕЛИВАЮЩИЙСЯ ФОН */
-    body::before {
-        content: "";
-        position: fixed;
-        inset: -50%;
-        z-index: -1;
-        background:
-            radial-gradient(circle at 10% 20%, rgba(0, 113, 227, 0.15), transparent 40%),
-            radial-gradient(circle at 90% 80%, rgba(255, 45, 85, 0.12), transparent 40%),
-            radial-gradient(circle at 10% 90%, rgba(52, 199, 89, 0.08), transparent 40%),
-            radial-gradient(circle at 90% 10%, rgba(175, 82, 222, 0.1), transparent 40%);
-        background-size: 150% 150%;
-        animation: silkFlow 20s ease-in-out infinite alternate;
-        pointer-events: none;
-    }
-
-    @keyframes silkFlow {
-        0% { background-position: 0% 0%; transform: scale(1); }
-        50% { transform: scale(1.1); }
-        100% { background-position: 100% 100%; transform: scale(1); }
-    }
-
-    ::-webkit-scrollbar { display: none !important; }
-    * { scrollbar-width: none !important; }
-
-    /* ФИКС 2: Вернул нормальный фокус для доступности */
-    *:focus { outline: none !important; }
-    *:focus-visible { outline: 2px solid #007AFF !important; outline-offset: 2px !important; }
-
-    .container {
-        padding-inline: var(--m-pad) !important;
-        width: 100% !important;
-        padding-bottom: var(--safe-bottom) !important;
-    }
-
-    /* 2. МЕДЛЕННЫЕ И ПЛАВНЫЕ АНИМАЦИИ ПОЯВЛЕНИЯ (ФИКС) */
-    .reveal {
-        opacity: 0 !important;
-        transform: translateY(30px) !important;
-        transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1),
-                    transform 0.8s cubic-bezier(0.25, 1, 0.5, 1) !important;
-        will-change: transform, opacity;
-    }
-    .reveal.is-revealed {
-        opacity: 1 !important;
-        transform: translateY(0) !important;
-    }
-
-    /* Каскад для сеток (карточки выезжают по очереди) */
-    .reveal-stagger > * {
-        opacity: 0 !important;
-        transform: translateY(30px) !important;
-        transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1),
-                    transform 0.8s cubic-bezier(0.25, 1, 0.5, 1) !important;
-        transition-delay: calc(var(--reveal-i, 0) * 80ms) !important;
-        will-change: transform, opacity;
-    }
-    .reveal-stagger.is-revealed > * {
-        opacity: 1 !important;
-        transform: translateY(0) !important;
-    }
-
-    /* ФИКС 3: Каскад для карточек внутри сетки */
-    .reveal-stagger > * {
-        opacity: 0 !important;
-        transform: translateY(40px) !important;
-        transition: opacity 1s var(--silk-ease), transform 1s var(--silk-ease) !important;
-        transition-delay: calc(var(--reveal-i, 0) * 100ms) !important;
-    }
-    .reveal-stagger.is-revealed > * {
-        opacity: 1 !important;
-        transform: translateY(0) !important;
-    }
-
-    /* 3. ГЛУБОКОЕ СТЕКЛО (Твой оригинал) */
-    .card, .rule-card, .room-card, .card tr:not(.empty-row) {
-        background: var(--glass-bg) !important;
-        backdrop-filter: blur(40px) saturate(200%) !important;
-        -webkit-backdrop-filter: blur(40px) saturate(200%) !important;
-        border: 1px solid var(--glass-border) !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
-        box-shadow: var(--deep-shadow), var(--glass-highlight) !important;
-        border-radius: var(--m-radius) !important;
-    }
-
-    /* 4. ШАПКА */
-    .header-content { padding-inline: var(--m-pad) !important; height: 60px !important; display: flex !important; justify-content: space-between !important; align-items: center !important; box-sizing: border-box !important; }
-    .header-user { display: none !important; }
-    .nav-links { display: flex !important; align-items: center !important; gap: 4px !important; overflow-x: auto !important; mask-image: linear-gradient(to right, black 90%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%); }
-    .nav-link { font-size: 13px !important; padding: 0 8px !important; white-space: nowrap !important; color: rgba(255,255,255,0.6) !important; }
-    .btn-cal-nav { height: 36px !important; padding: 0 16px !important; font-size: 13px !important; border-radius: var(--r-pill) !important; flex-shrink: 0 !important; border: 1px solid var(--glass-border) !important; background: var(--glass-bg) !important; color: #fff !important; transition: all 0.4s var(--spring) !important; }
-    .btn-cal-nav:active { transform: scale(0.94) !important; background: rgba(255,255,255,0.1) !important; }
-
-    /* 5. ПОИСК (Твой оригинал, сетка не сломана) */
-    .card { padding: 32px 24px !important; margin-bottom: 48px !important; /* Чуть больше воздуха между блоками */ }
-
-    form.search-form { display: flex !important; flex-wrap: wrap !important; gap: 20px !important; width: 100% !important; }
-    form.search-form > * { width: 100% !important; margin: 0 !important; }
-    form.search-form > .form-group:nth-child(1), form.search-form > .form-group:nth-child(2), form.search-form > .time-group { flex: 0 0 calc(50% - 10px) !important; }
-
-    .custom-select-trigger {
-        height: 56px !important; padding: 0 20px !important; border-radius: var(--m-radius-sm) !important;
-        background: rgba(0, 0, 0, 0.2) !important; border: 1px solid rgba(255, 255, 255, 0.05) !important;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.2) !important; font-size: 15px !important; font-weight: 500 !important;
-        display: flex !important; align-items: center !important; transition: all 0.4s var(--spring) !important;
-    }
-    .custom-select-trigger:active { background: rgba(0, 0, 0, 0.4) !important; border-color: rgba(255,255,255,0.1) !important; }
-
-    /* Чипсы */
-    .amenity-chips-wrapper { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 12px !important; padding-bottom: 8px !important; }
-    .amenity-chip span { background: var(--glass-bg) !important; border: 1px solid var(--glass-border) !important; padding: 14px 20px !important; min-height: 48px !important; white-space: nowrap !important; border-radius: var(--r-pill) !important; transition: all 0.4s var(--spring) !important; }
-    .amenity-chip span:active { transform: scale(0.95) !important; background: rgba(255,255,255,0.1) !important; }
-
-    /* Кнопки Найти/Сбросить */
-    form.search-form > .search-actions { flex: 0 0 100% !important; display: flex !important; gap: 16px !important; margin-top: 24px !important; }
-
-    form.search-form > .search-actions .btn:not(.btn-outline) {
-        flex: 1 !important; border-radius: var(--r-pill) !important; height: 56px !important;
-        background: #007AFF !important; color: #fff !important; font-weight: 600 !important; font-size: 16px !important;
-        box-shadow: 0 12px 32px rgba(0, 122, 255, 0.3), inset 0 1px 0 rgba(255,255,255,0.2) !important;
-        transition: transform 0.4s var(--spring), box-shadow 0.3s ease !important; border: none !important;
-    }
-    form.search-form > .search-actions .btn:not(.btn-outline):active { transform: scale(0.95) !important; box-shadow: 0 6px 16px rgba(0, 122, 255, 0.3) !important; }
-
-    form.search-form > .search-actions .btn-outline {
-        flex: 1 !important; border-radius: var(--r-pill) !important; height: 56px !important;
-        background: transparent !important; border: none !important; color: rgba(255, 255, 255, 0.6) !important;
-        font-weight: 500 !important; font-size: 16px !important; box-shadow: none !important; transition: all 0.3s ease !important;
-    }
-    form.search-form > .search-actions .btn-outline:active { color: #fff !important; text-shadow: 0 0 12px rgba(255, 255, 255, 0.5) !important; transform: scale(0.95) !important; }
-
-    /* 6. ПРАВИЛА И ШАГИ */
-    .rules-grid, .how-it-works-grid { display: flex !important; flex-direction: column !important; gap: 20px !important; }
-
-    .rule-card {
-        display: grid !important; grid-template-columns: 48px 1fr !important; grid-template-rows: auto auto !important;
-        gap: 6px 20px !important; padding: 24px !important; width: 100% !important; box-sizing: border-box !important;
-    }
-    .rule-card .rule-icon { grid-column: 1 !important; grid-row: 1 / span 2 !important; width: 48px !important; height: 48px !important; margin: 0 !important; background: rgba(0, 122, 255, 0.15) !important; border: none !important; border-radius: 14px !important; display: flex !important; align-items: center !important; justify-content: center !important; align-self: start !important; }
-    .rule-card h3 { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; font-size: 17px !important; color: #fff !important; align-self: center !important; }
-    .rule-card p { grid-column: 2 !important; grid-row: 2 !important; margin: 0 !important; font-size: 14px !important; color: #aaa !important; line-height: 1.5 !important; }
-
-    .step-card {
-        display: grid !important; grid-template-columns: 52px 1fr !important; grid-template-rows: auto auto !important;
-        gap: 6px 20px !important; width: 100% !important; padding: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; position: relative;
-    }
-    .step-card::before { content: "" !important; position: absolute !important; left: 25px !important; top: 52px !important; bottom: -24px !important; width: 2px !important; background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent) !important; z-index: 0 !important; }
-    .step-card:last-child::before { display: none !important; }
-    .step-card .step-number { grid-column: 1 !important; grid-row: 1 / span 2 !important; width: 52px !important; height: 52px !important; margin: 0 !important; background: #000 !important; border: 1.5px solid rgba(255, 255, 255, 0.2) !important; color: #fff !important; font-size: 18px !important; font-weight: 600 !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; align-self: start !important; z-index: 1; }
-    .step-card h3 { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; font-size: 17px !important; color: #fff !important; font-weight: 600 !important; align-self: center !important; }
-    .step-card p { grid-column: 2 !important; grid-row: 2 !important; margin: 0 !important; font-size: 14px !important; color: #aaa !important; line-height: 1.5 !important; }
-
-    /* 7. БАРАБАН ВРЕМЕНИ */
-    .time-picker-row { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 20px !important; width: 100% !important; padding-top: 12px; }
-    #start-picker, #end-picker { height: 220px !important; border-radius: var(--m-radius) !important; background: rgba(0,0,0,0.3) !important; border: 1px solid var(--glass-border) !important; mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%); scroll-snap-type: y mandatory !important; width: 100% !important; box-sizing: border-box !important; padding: 60px 0 !important; }
-    #start-picker button, #end-picker button { min-height: 52px !important; font-size: 16px !important; background: transparent !important; border: none !important; color: #555 !important; transition: all 0.4s var(--spring) !important; width: 90% !important; margin: 0 auto !important; border-radius: 14px !important; scroll-snap-align: center !important; display: flex !important; align-items: center !important; justify-content: center !important; }
-    #start-picker button.active, #end-picker button.active { background: rgba(255, 255, 255, 0.12) !important; color: #fff !important; font-weight: 600 !important; font-size: 19px !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1) !important; z-index: 10 !important; transform: scale(1.08) !important; }
-
-    /* 8. КАРТОЧКИ КОМНАТ */
-    .rooms-grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scroll-snap-type: x mandatory !important; gap: 20px !important; padding: 0 var(--m-pad) 24px var(--m-pad) !important; margin: 0 calc(var(--m-pad) * -1) !important; width: calc(100% + 40px) !important; align-items: stretch !important; mask-image: linear-gradient(to right, black 85%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%); }
-    .room-card { flex: 0 0 85vw !important; max-width: 340px !important; scroll-snap-align: center !important; height: auto !important; display: flex !important; flex-direction: column !important; transition: transform 0.4s var(--spring) !important; }
-    .room-card:active { transform: scale(0.97) !important; }
-    .room-image-placeholder { width: 100% !important; height: 200px !important; flex-shrink: 0 !important; overflow: hidden !important; }
-    .room-image-placeholder img { width: 100% !important; height: 100% !important; object-fit: cover !important; transition: transform 0.8s var(--spring) !important; }
-    .room-card:active .room-image-placeholder img { transform: scale(1.05) !important; }
-    .room-content { display: flex !important; flex-direction: column !important; flex-grow: 1 !important; padding: 24px !important; }
-    .room-desc { display: block !important; margin-bottom: 20px !important; color: #aaa !important; }
-    .room-card .btn-outline { margin-top: auto !important; flex-shrink: 0 !important; width: 100% !important; }
-
-    /* 9. РАСПИСАНИЕ */
-    .schedule-table-wrapper { width: 100% !important; overflow: visible !important; }
-    .card table, .card thead, .card tbody, .card th, .card td, .card tr { display: block !important; width: 100% !important; box-sizing: border-box !important; }
-    .card thead { display: none !important; }
-    .card tr:not(.empty-row) { margin-bottom: 16px !important; padding: 24px !important; display: flex !important; flex-direction: column !important; gap: 12px !important; }
-    .card td { display: flex !important; justify-content: space-between !important; border: none !important; padding: 0 !important; font-size: 15px !important; color: #fff !important; }
-    .card td:nth-child(5) { display: flex !important; flex-direction: row !important; justify-content: flex-end !important; gap: 12px !important; margin-top: 16px !important; padding-top: 16px !important; border-top: 1px solid var(--glass-border) !important; }
-    .action-icon-btn { width: 44px !important; height: 44px !important; border-radius: 50% !important; background: rgba(255,255,255,0.04) !important; border: 1px solid var(--glass-border) !important; display: flex !important; align-items: center !important; justify-content: center !important; transition: all 0.3s var(--spring) !important; }
-    .action-icon-btn:active { transform: scale(0.9) !important; background: rgba(255,255,255,0.1) !important; }
-
-    /* 10. КАЛЕНДАРЬ (ФИКС НАЛЕЗАЮЩЕГО ТЕКСТА) */
-    .month-calendar { width: 100% !important; border-radius: var(--m-radius) !important; overflow: hidden !important; }
-    .calendar-weekdays, .calendar-week { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; width: 100% !important; }
-    .calendar-cell { min-width: 0 !important; min-height: 72px !important; padding: 6px 2px !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; align-items: center !important; border-right: 1px solid var(--glass-border) !important; border-bottom: 1px solid var(--glass-border) !important; }
-    .calendar-cell:nth-child(7n) { border-right: none !important; }
-    .day-number { font-size: 13px !important; width: 26px !important; height: 26px !important; line-height: 26px !important; margin-bottom: 4px !important; font-weight: 600 !important; }
-    .calendar-cell.is-today .day-number { background: #007AFF !important; color: #fff !important; font-weight: 600 !important; border-radius: 6px; }
-
-    /* Вместо сломанного текста — аккуратные Apple-полоски */
-    .booking-chip {
-        font-size: 0 !important; /* Убиваем текст, который не влезает */
-        height: 4px !important;
-        width: 80% !important;
-        padding: 0 !important;
-        border-radius: 2px !important;
-        background: rgba(0, 122, 255, 0.4) !important;
-        margin: 2px auto !important;
-        display: block !important;
-        box-sizing: border-box !important;
-    }
-    .booking-chip.mine { background: #007AFF !important; }
-    .booking-chip.more { display: none !important; }
-
-    /* 11. ТОСТЫ */
-    .toast-container { width: 100% !important; max-width: 100vw !important; top: calc(16px + env(safe-area-inset-top, 0px)) !important; left: 0 !important; transform: none !important; z-index: 2147483647 !important; padding: 0 20px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; pointer-events: none !important; }
-    .toast-message { background: rgba(30, 30, 32, 0.85) !important; backdrop-filter: blur(20px) saturate(180%) !important; -webkit-backdrop-filter: blur(20px) saturate(180%) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; padding: 10px 16px !important; border-radius: 99px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important; font-size: 14px !important; font-weight: 500 !important; color: #fff !important; width: auto !important; max-width: 100% !important; display: flex !important; align-items: center !important; gap: 8px !important; line-height: 1.4 !important; text-align: left !important; pointer-events: auto !important; animation: toastSpringDrop 0.5s var(--spring) both !important; }
-    @keyframes toastSpringDrop { 0% { opacity: 0; transform: translateY(-20px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-    .toast-message span { flex-shrink: 0 !important; margin-top: 0 !important; font-size: 16px !important; }
-
-    /* 12. ФУТЕР */
-    .site-footer { margin-top: 100px !important; padding: 80px 20px 60px !important; border-top: 1px solid rgba(255, 255, 255, 0.05) !important; background: transparent !important; }
-    .footer-content { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 24px !important; text-align: center !important; }
-    .footer-logo { font-size: 28px !important; font-weight: 800 !important; margin-bottom: 8px !important; }
+@media screen and (max-width: 768px) {
+    .search-form { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .search-form > .form-group:nth-child(1),
+    .search-form > .form-group:nth-child(2) { flex: 0 0 100%; width: 100%; }
+    .search-form > .time-group { flex: 0 0 calc(50% - 6px); width: calc(50% - 6px); margin: 0; }
+    .search-form > .amenity-filter-group,
+    .search-form > .search-actions { flex: 0 0 100%; width: 100%; }
+    .search-actions { display: flex; flex-direction: row; gap: 12px; margin-top: 12px; }
+    .search-actions .btn, .btn-reset-filters { flex: 1; justify-content: center; }
+    .amenity-filter-group label { text-transform: none; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+    .calendar-cell { min-height: 64px; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .calendar-weekdays > div { padding: 8px 2px; font-size: 9px; }
+    .day-number { font-size: 11px; width: 22px; height: 22px; }
+    .booking-chip { height: 4px; width: 4px; padding: 0; border-radius: 50%; margin: 4px auto 0; font-size: 0; display: block; }
+    .calendar-top-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .calendar-nav-wrapper { width: 100%; justify-content: space-between; }
+    .calendar-page { padding-bottom: 120px; }
 }

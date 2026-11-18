@@ -2,39 +2,40 @@
 
 export function initReveal() {
     if (!('IntersectionObserver' in window)) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Каскад для карточек
-    const staggerContainers = document.querySelectorAll('.rooms-grid, .rules-grid, .how-it-works-grid');
-    staggerContainers.forEach(container => {
-        container.classList.add('reveal-stagger');
-        Array.from(container.children).forEach((child, index) => {
+    // 1. Находим сетки для каскада
+    const grids = document.querySelectorAll('.rooms-grid, .rules-grid, .how-it-works-grid');
+    grids.forEach(grid => {
+        grid.classList.add('reveal-stagger');
+        Array.from(grid.children).forEach((child, index) => {
             child.style.setProperty('--reveal-i', index);
         });
     });
 
-    // Одиночные блоки
-    const singleTargets = document.querySelectorAll('h1, .card, .rule-card, .step-card, .rooms-header, #booking-form, #schedule');
-    singleTargets.forEach(el => {
-        if (el.closest('.reveal-stagger')) return;
-        el.classList.add('reveal');
+    // 2. Одиночные блоки
+    const singles = document.querySelectorAll('h1, .card, #booking-form, #schedule, .rooms-header');
+    singles.forEach(el => {
+        if (!el.closest('.reveal-stagger')) el.classList.add('reveal');
     });
 
-    if (reduced) {
-        document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => el.classList.add('is-revealed'));
-        return;
-    }
-
+    // 3. Анимация при скролле
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-revealed');
-            observer.unobserve(entry.target);
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+            }
         });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px'
-    });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
     document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => observer.observe(el));
+
+    // 4. ПРОЖЕКТОР
+    document.querySelectorAll('.room-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+    });
 }

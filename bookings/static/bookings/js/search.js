@@ -1,6 +1,8 @@
 'use strict';
 import { $, $$, fetchText } from './utils.js';
 import { initBookButtons } from './booking-form.js';
+import { refreshCustomSelect } from './booking-selects.js';
+import { initReveal } from './motion.js'; // <--- ДОБАВЛЕН ИМПОРТ
 
 let abortCtrl = null;
 
@@ -11,8 +13,6 @@ export async function loadRooms(url, scrollToResults) {
 
     const roomsGrid = $('.rooms-grid');
     const skelTimer = setTimeout(() => roomsGrid?.classList.add('is-loading'), 180);
-
-    // ЗАПОМИНАЕМ ПОЗИЦИЮ СКРОЛЛА (САМУЮ ВЕРХНЮЮ ТОЧКУ)
     const currentScrollY = window.scrollY;
 
     try {
@@ -32,15 +32,16 @@ export async function loadRooms(url, scrollToResults) {
         history.pushState({ url }, '', url);
         initBookButtons();
 
+        // ВОТ ЭТОГО НЕ ХВАТАЛО! Перезапускаем анимацию и прожектор для новых карточек
+        initReveal();
+
         if (scrollToResults) {
-            // Скролл к результатам (только если нажали "Найти")
             const target = $('#rooms-grid');
             if (target) {
                 const y = target.getBoundingClientRect().top + window.pageYOffset - 80;
                 window.scrollTo({ top: y, behavior: 'smooth' });
             }
         } else {
-            // ВОЗВРАЩАЕМ НА ТУ ЖЕ ПОЗИЦИЮ (если нажали "Сбросить")
             window.scrollTo(0, currentScrollY);
         }
     } catch (err) {
@@ -63,33 +64,89 @@ export function initSearch() {
         loadRooms(base + (params.toString() ? '?' + params.toString() : ''), true);
     });
 
-    // 2. ГЛОБАЛЬНЫЙ ПЕРЕХВАТ КЛИКА ПО "СБРОСИТЬ" (Ловит все кнопки на странице)
+    // 2. ГЛОБАЛЬНЫЙ ПЕРЕХВАТ КЛИКА ПО "СБРОСИТЬ"
     document.addEventListener('click', function(e) {
         const resetBtn = e.target.closest('.btn-reset-filters');
-        if (!resetBtn) return; // Если кликнули не по сбросу — игнорируем
+        if (!resetBtn) return;
 
-        e.preventDefault(); // ЖЕСТКО БЛОКИРУЕМ ПЕРЕЗАГРУЗКУ СТРАНИЦЫ
+        e.preventDefault();
         e.stopPropagation();
 
-        // Очищаем все селекты в форме
+        const dateSelect = form.querySelector('select[name="date"]');
+        if (dateSelect) {
+            dateSelect.selectedIndex = 0;
+            dateSelect.dispatchEvent(new Event('change', { bubbles: true })); // Триггерит rebuildTimes
+        }
+
+        // Сбрасываем остальные селекты БЕЗ триггера change, чтобы избежать гонки
         $$('select', form).forEach(s => {
-            s.selectedIndex = 0;
-            s.dispatchEvent(new Event('change', { bubbles: true }));
-            const wrapper = s.closest('.custom-select-wrapper');
-            if (wrapper) {
-                const trigger = wrapper.querySelector('.custom-select-trigger span');
-                if (trigger) trigger.textContent = s.options[0]?.text || 'Выберите';
-                wrapper.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+            if (s !== dateSelect) {
+                s.selectedIndex = 0;
+                const wrapper = s.nextElementSibling; // <--- ИСПРАВЛЕНО: nextElementSibling вместо closest
+                if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+                    const trigger = wrapper.querySelector('.custom-select-trigger span');
+                    if (trigger) trigger.textContent = s.options[0]?.text || 'Время';
+                    wrapper.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+                }
             }
         });
 
-        // Очищаем чекбоксы оборудования
         $$('input[type="checkbox"]', form).forEach(c => {
             c.checked = false;
             c.dispatchEvent(new Event('change', { bubbles: true }));
         });
 
-        // Загружаем комнаты на том же месте
         loadRooms((form.getAttribute('action') || '/').split('#')[0], false);
     });
+
+    // 3. ДИНАМИЧЕСКОЕ ОБНОВЛЕНИЕ ВРЕМЕНИ
+    const dateSelect = form.querySelector('select[name="date"]');
+    const startSelect = form.querySelector('select[name="start"]');
+    const endSelect = form.querySelector('select[name="end"]');
+
+    if (dateSelect && startSelect && endSelect) {
+        const rebuildTimes = () => {
+            const currentDate = dateSelect.value;
+            if (!currentDate) return;
+
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+            const isToday = currentDate === todayStr;
+            const nowHour = today.getHours();
+
+            // Время НАЧАЛА (с 8:00)
+            const prevStart = startSelect.value;
+            startSelect.innerHTML = '<option value="">Время</option>';
+            for (let h = 8; h <= 22; h++) {
+                // Если сегодня и час уже прошел — пропускаем
+                if (isToday && h <= nowHour) continue;
+                const t = String(h).padStart(2, '0') + ':00';
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                if (t === prevStart) opt.selected = true;
+                startSelect.appendChild(opt);
+            }
+
+            // Время ОКОНЧАНИЯ (с 9:00)
+            const prevEnd = endSelect.value;
+            endSelect.innerHTML = '<option value="">Время</option>';
+            for (let h = 9; h <= 23; h++) {
+                if (isToday && h <= nowHour + 1) continue;
+                const t = String(h).padStart(2, '0') + ':00';
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                if (t === prevEnd) opt.selected = true;
+                endSelect.appendChild(opt);
+            }
+
+            // Обновляем кастомные визуальные селекты
+            refreshCustomSelect(startSelect);
+            refreshCustomSelect(endSelect);
+        };
+
+        dateSelect.addEventListener('change', rebuildTimes);
+        setTimeout(rebuildTimes, 100);
+    }
 }

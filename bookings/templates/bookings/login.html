@@ -1,74 +1,71 @@
 {% extends 'bookings/base.html' %}
+{% load static %}
 
 {% block title %}Вход | CORE{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 400px; margin: 80px auto;">
-    <h2 style="text-align: center; margin-bottom: 8px;">Вход в систему</h2>
-    <p style="text-align: center; color: var(--text-muted); margin-bottom: 32px; font-size: 14px;">Управляйте пространством и временем</p>
+<div class="auth-wrapper">
+    <div class="card auth-card">
 
-    <!-- ВЫВОД ОШИБКИ (если ввели неправильный логин/пароль) -->
-    {% if form.non_field_errors %}
-        <div style="margin-bottom: 24px; padding: 16px; background: #FEF2F2; color: #991B1B; border-radius: 8px; font-size: 14px; border: 1px solid #FECACA;">
-            {% for error in form.non_field_errors %}
-                {{ error }}<br>
-            {% endfor %}
-        </div>
-    {% endif %}
+        <h2 style="text-align: center; margin-bottom: 8px;">Вход в систему</h2>
+        <p style="text-align: center; color: var(--ink-muted); margin-bottom: 32px; font-size: 14px;">Управляйте пространством и временем</p>
 
-    <form method="post" novalidate>
-        {% csrf_token %}
+        <!-- ВЫВОД ОШИБКИ -->
+        {% if form.non_field_errors %}
+            <div class="form-errors-box" style="margin-bottom: 24px;">
+                {% for error in form.non_field_errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label>Имя пользователя</label>
-            <input type="text" name="username" class="input-field" required autofocus>
-        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
 
-        <div class="form-group" style="margin-bottom: 28px; position: relative;">
-            <label>Пароль</label>
-            <input type="password" name="password" class="input-field" id="id_password" required style="padding-right: 44px;">
+            <!-- ПОЛЕ: ИМЯ ПОЛЬЗОВАТЕЛЯ -->
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label for="id_username">Имя пользователя</label>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <input type="text" name="username" id="id_username" class="input-field" required autofocus autocomplete="username">
+                </div>
+            </div>
 
-            <!-- ГЛАЗИК ДЛЯ ПОКАЗА ПАРОЛЯ -->
-            <span class="toggle-password" data-target="id_password" style="position: absolute; right: 14px; top: 38px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center;">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            </span>
-        </div>
+            <!-- ПОЛЕ: ПАРОЛЬ + ССЫЛКА "ЗАБЫЛИ ПАРОЛЬ?" -->
+            <div class="form-group" style="margin-bottom: 28px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <label for="id_password" style="margin: 0;">Пароль</label>
+                    <a href="{% url 'password_reset' %}" class="auth-link" style="font-size: 12px;">Забыли пароль?</a>
+                </div>
+                <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input type="password" name="password" id="id_password" class="input-field" required autocomplete="current-password">
 
-        <button type="submit" class="btn" style="width: 100%; height: 48px; font-size: 15px;">
-            Войти
-        </button>
-    </form>
+                    <!-- ГЛАЗИК -->
+                    <button type="button" class="toggle-password" data-target="id_password" aria-label="Показать пароль">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
 
-    <p style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-muted);">
-        Нет аккаунта? <a href="{% url 'register' %}" style="color: var(--text-main); font-weight: 600; text-decoration: none;">Зарегистрироваться</a>
-    </p>
+            <button type="submit" class="btn" style="width: 100%; height: 48px; font-size: 15px;">
+                Войти
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-muted);">
+            Нет аккаунта? <a href="{% url 'register' %}" class="auth-link">Зарегистрироваться</a>
+        </p>
+    </div>
 </div>
 
-<!-- СКРИПТ ДЛЯ ГЛАЗИКА И УБИРАЕМ СИНИЙ ФОН АВТОЗАПОЛНЕНИЯ -->
-<style>
-    input:-webkit-autofill,
-    input:-webkit-autofill:hover,
-    input:-webkit-autofill:focus,
-    input:-webkit-autofill:active {
-        -webkit-box-shadow: 0 0 0 30px white inset !important;
-        -webkit-text-fill-color: var(--text-main) !important;
-        transition: background-color 5000s ease-in-out 0s;
-    }
-</style>
-
-<script>
-    document.querySelectorAll('.toggle-password').forEach(span => {
-        span.addEventListener('click', function() {
-            const targetId = this.getAttribute('data-target');
-            const input = document.getElementById(targetId);
-            if (input.type === 'password') {
-                input.type = 'text';
-                this.style.color = 'var(--text-main)';
-            } else {
-                input.type = 'password';
-                this.style.color = 'var(--text-muted)';
-            }
-        });
-    });
-</script>
 {% endblock %}
