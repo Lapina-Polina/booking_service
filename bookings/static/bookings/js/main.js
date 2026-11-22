@@ -2,14 +2,14 @@
 import { showToast, initHeaderScroll } from './ui.js';
 import { initReveal } from './motion.js';
 import { initSchedule } from './schedule.js';
-import { initCustomSelects, refreshCustomSelect } from './booking-selects.js';
+import { initCustomSelects } from './booking-selects.js';
 import { initPickers } from './booking-pickers.js';
 import { initRoomSelect, initBookingForm, initBookButtons } from './booking-form.js';
 import { initSearch } from './search.js';
 import { initPrefetch } from './prefetch.js';
 
 // ГЛАЗ ДЛЯ ПАРОЛЯ
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     const btn = e.target.closest('.toggle-password');
     if (!btn) return;
     e.preventDefault();
@@ -23,7 +23,7 @@ document.addEventListener('click', function(e) {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. LENIS (Плавный скролл, но без вязкости)
+    // 1. LENIS (плавный скролл)
     if (typeof Lenis !== 'undefined') {
         const lenis = new Lenis({
             duration: 1.0,
@@ -35,11 +35,16 @@ document.addEventListener('DOMContentLoaded', () => {
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
 
+        // Skip-link (#main-content) не перехватываем — иначе ломается перенос фокуса
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            if (anchor.classList.contains('skip-link')) return;
             anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (!href || href === '#') return;
+                const target = document.querySelector(href);
+                if (!target) return;
                 e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) lenis.scrollTo(target, { offset: -80 });
+                lenis.scrollTo(target, { offset: -80 });
             });
         });
     }
@@ -58,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { initSearch(); } catch (err) { console.error(err); }
     try { initPrefetch(); } catch (err) { console.error(err); }
 
-    // 4. DJANGO MESSAGES
+    // 4. DJANGO MESSAGES → тосты
     try {
         const alerts = document.querySelectorAll('#ajax-alerts > div');
         if (alerts.length > 0) {

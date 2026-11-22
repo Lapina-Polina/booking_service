@@ -21,17 +21,20 @@
                 </p>
             </div>
 
-            <div class="calendar-nav-wrapper">
-                <nav class="calendar-nav" aria-label="Навигация по месяцам">
-                    <a href="?month={{ prev_month }}" class="calendar-arrow-btn nav-ajax" aria-label="Предыдущий месяц" title="Предыдущий месяц">←</a>
-                    <span class="calendar-month-label">{{ month_label }}</span>
-                    <a href="?month={{ next_month }}" class="calendar-arrow-btn nav-ajax" aria-label="Следующий месяц" title="Следующий месяц">→</a>
-
-                    {% if current_month != today_month %}
-                        <a href="?month={{ today_month }}" class="calendar-today-btn nav-ajax">Сегодня</a>
-                    {% endif %}
-                </nav>
-            </div>
+            <nav class="segmented-nav" aria-label="Навигация по месяцам">
+                <a href="?month={{ prev_month }}" class="segmented-nav__btn" aria-label="Предыдущий месяц">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+                </a>
+                <span class="segmented-nav__label" aria-live="polite">{{ month_label }}</span>
+                <a href="?month={{ next_month }}" class="segmented-nav__btn" aria-label="Следующий месяц">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+                </a>
+                {% if current_month != today_month %}
+                    <a href="?month={{ today_month }}" class="segmented-nav__action">Сегодня</a>
+                {% else %}
+                    <span class="segmented-nav__action" aria-disabled="true">Сегодня</span>
+                {% endif %}
+            </nav>
         </div>
 
         <div class="month-calendar">
@@ -82,7 +85,7 @@
         <button type="button" class="modal-close" aria-label="Закрыть">
             <span aria-hidden="true">✕</span>
         </button>
-        <h2 id="modal-date" style="margin-bottom: 24px; font-size: 20px;"></h2>
+        <h2 id="modal-date"></h2>
         <div id="modal-bookings"></div>
     </div>
 </div>

@@ -1,0 +1,59 @@
+.edit-card { max-width: 800px; margin: 40px auto; padding: 32px; }
+.edit-card h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 8px; letter-spacing: -0.02em; }
+.edit-sub { color: var(--ink-muted); font-size: 15px; margin: 0 0 24px; }
+
+.edit-errors {
+    margin-bottom: 24px; padding: 16px;
+    background: rgba(255, 90, 95, 0.08); color: var(--danger);
+    border: 1px solid rgba(255, 90, 95, 0.3);
+    border-radius: var(--r-md); font-size: 14px; line-height: 1.5;
+}
+
+/* Контейнер кнопок формы редактирования */
+.edit-card .edit-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    min-height: 48px;
+}
+
+/* Обе кнопки одной высоты */
+.edit-card .edit-actions > .btn,
+.edit-card .edit-actions > .btn-reset-filters {
+    flex: 1 1 0;
+    height: 48px;
+    margin: 0;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    font-size: 15px;
+    border-radius: var(--r-pill);
+    box-sizing: border-box;
+    text-decoration: none;
+    transform: none;
+}
+
+/* «Отмена» — призрачная кнопка */
+.edit-card .edit-actions > .btn-reset-filters {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: var(--ink-muted);
+    font-weight: 500;
+    transition: color 0.2s var(--ease-premium);
+}
+.edit-card .edit-actions > .btn-reset-filters:hover,
+.edit-card .edit-actions > .btn-reset-filters:focus-visible,
+.edit-card .edit-actions > .btn-reset-filters:active {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: var(--ink);
+    transform: none;
+}

@@ -1,9 +1,18 @@
-.form-errors-box { display: flex; flex-direction: column; background: rgba(255, 90, 95, 0.05); border: 1px solid rgba(255, 90, 95, 0.2); border-radius: var(--r-md); padding: 12px 16px; color: #FF5A5F; font-size: 14px; font-weight: 500; }
+/* Сообщения формы и тосты */
+.form-errors-box { display: flex; flex-direction: column; background: rgba(255, 90, 95, 0.05); border: 1px solid rgba(255, 90, 95, 0.2); border-radius: var(--r-md); padding: 12px 16px; color: var(--danger); font-size: 14px; font-weight: 500; }
 #ajax-alerts { margin-bottom: 24px; }
-.toast-container { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 9999; pointer-events: none; }
-.toast-message { pointer-events: auto; background: var(--ink); color: var(--bg-base); padding: 12px 20px; border-radius: var(--r-pill); font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; animation: toastSlideDown 0.4s var(--ease-premium) forwards; }
+
+.toast-container { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: var(--z-toast); pointer-events: none; }
+.toast-message { pointer-events: auto; background: var(--ink); color: var(--bg-base); padding: 12px 20px; border-radius: var(--r-pill); font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; animation: toastSlideDown 0.4s var(--ease-premium) forwards; }
+.toast-icon { margin-right: 8px; font-weight: 900; font-size: 16px; flex-shrink: 0; }
+.toast-message--success .toast-icon,
+.toast-message--edit .toast-icon,
+.toast-success .toast-icon,
+.toast-edit .toast-icon { color: #34C759; }
+.toast-message--error .toast-icon,
+.toast-error .toast-icon { color: #FF3B30; }
 @keyframes toastSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Фокус */
 *:focus:not(:focus-visible) { outline: none; }
-*:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.cursor-dot, .cursor-ring { display: none; }
-.btn::after { display: none; }
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

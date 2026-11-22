@@ -1,93 +1,223 @@
-/* 01. ДАТЫ */
-.calendar-grid { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 16px; width: 100%; scrollbar-width: none; }
-.calendar-grid::-webkit-scrollbar { display: none; }
-.custom-date-btn { flex: 1 1 0; min-width: 64px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; transition: all 0.3s var(--ease-premium); }
-.custom-date-btn:hover { border-color: var(--line-strong); background: var(--surface-hover); }
-.custom-date-btn small { font-size: 10px; color: var(--ink-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-.custom-date-btn b { font-size: 16px; color: var(--ink); font-weight: 600; }
-.custom-date-btn.active { background: var(--ink); border-color: var(--ink); color: var(--bg-base); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-.custom-date-btn.active small, .custom-date-btn.active b { color: var(--bg-base); }
+/* 01. ДАТЫ (Горизонтально) */
+.calendar-grid, #date-picker {
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    gap: 10px; width: 100%; padding: 4px 2px 18px; overflow-x: auto !important;
+    scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.calendar-grid::-webkit-scrollbar, #date-picker::-webkit-scrollbar { display: none; }
+.custom-date-btn, #date-picker > button {
+    flex: 0 0 auto !important; min-width: 74px !important; height: 58px !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 0; background: var(--surface-solid); border: 1px solid var(--line);
+    border-radius: var(--r-md); box-shadow: var(--shadow-sm); cursor: pointer; scroll-snap-align: start;
+    transition: all var(--dur-base) var(--ease-premium);
+}
+.custom-date-btn:hover, #date-picker > button:hover { background: var(--surface-hover); border-color: var(--line-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.custom-date-btn:active, #date-picker > button:active { transform: translateY(0) scale(0.98); }
+.custom-date-btn small, #date-picker > button small { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
+.custom-date-btn b, #date-picker > button b { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.custom-date-btn.active, #date-picker > button.active { background: var(--ink); border-color: var(--ink); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.custom-date-btn.active small, .custom-date-btn.active b, #date-picker > button.active small, #date-picker > button.active b { color: var(--bg-base); }
 
 /* 02. ВРЕМЯ */
-.time-picker-row { display: flex; gap: 32px; margin-bottom: 32px; width: 100%; }
-.time-picker-col { flex: 1; min-width: 0; }
-.time-picker-col label { display: block; text-align: center; margin-bottom: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-muted); letter-spacing: 0.05em; }
-#start-picker, #end-picker { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; height: 220px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%); }
+.time-picker-row { display: flex; gap: 32px; width: 100%; margin-bottom: 32px; }
+.time-picker-col { flex: 1 1 0; min-width: 0; }
+.time-picker-col label { display: block; margin-bottom: 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+#start-picker, #end-picker { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; height: 264px; padding: 60px 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%); }
 #start-picker::-webkit-scrollbar, #end-picker::-webkit-scrollbar { display: none; }
-#start-picker button, #end-picker button { scroll-snap-align: center; width: 90%; margin: 0 auto; height: 52px; flex: 0 0 52px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: transparent; border: 1px solid transparent; color: var(--ink-muted); font-size: 16px; cursor: pointer; transition: all 0.2s var(--ease-premium); }
-#start-picker button:hover:not(.active), #end-picker button:hover:not(.active) { background: var(--surface-hover); color: var(--ink); }
-#start-picker button.active, #end-picker button.active { background: var(--surface-solid); color: var(--ink); font-weight: 600; font-size: 18px; border: 1px solid var(--line-strong); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); transform: scale(1); }
-#start-picker button.disabled-slot, #end-picker button.disabled-slot { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+#start-picker button, #end-picker button { flex: 0 0 48px; height: 48px; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: transparent; border: 1px solid transparent; color: var(--ink-muted); font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; scroll-snap-align: center; transition: all var(--dur-fast) var(--ease-premium); }
+#start-picker button:hover:not(.active):not(.disabled-slot), #end-picker button:hover:not(.active):not(.disabled-slot) { background: var(--surface-hover); color: var(--ink); }
+#start-picker button.active, #end-picker button.active { background: var(--surface-solid); border-color: var(--line-strong); color: var(--ink); font-weight: 600; font-size: 17px; box-shadow: var(--shadow-sm); }
+#start-picker button.disabled-slot, #end-picker button.disabled-slot { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; }
 
 /* 03. ТАБЛИЦА */
-.card table { table-layout: auto; width: 100%; border-collapse: collapse; }
-.card th { text-align: left; padding: 16px 12px; border-bottom: 1px solid var(--line-strong); background: rgba(0,0,0,0.01); white-space: nowrap; font-size: 11px; text-transform: uppercase; color: var(--ink-muted); }
-.card td { padding: 20px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+.card table { width: 100%; table-layout: auto; border-collapse: collapse; }
+.card th { padding: 14px 12px; text-align: left; white-space: nowrap; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
+.card td { padding: 18px 12px; font-size: 14px; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.card tbody tr { transition: background var(--dur-fast) var(--ease-premium); }
 .card tbody tr:hover td { background: var(--surface-hover); }
-.actions-wrapper { display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-end; align-items: center; }
-.action-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: transparent; border: 1px solid var(--line-strong); color: var(--ink-muted); cursor: pointer; transition: all 0.2s; padding: 0; }
-.action-icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--ink-subtle); }
-.action-icon-btn.danger { color: #FF5A5F; border-color: rgba(255, 90, 95, 0.3); }
-.action-icon-btn.danger:hover { background: rgba(255, 90, 95, 0.1); border-color: #FF5A5F; }
+.card tbody tr:last-child td { border-bottom: none; }
+.actions-wrapper { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.action-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-sm); color: var(--ink-muted); cursor: pointer; transition: all var(--dur-fast) var(--ease-premium); }
+.action-icon-btn:hover { background: var(--surface-hover); border-color: var(--ink-subtle); color: var(--ink); }
+.action-icon-btn.danger { color: var(--danger); border-color: var(--danger-line); }
+.action-icon-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
 
 /* 04. ПРАВИЛА */
 .rules-section { margin-bottom: 56px; }
 .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.rule-card { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; display: flex; flex-direction: column; height: 100%; transition: all 0.3s var(--ease-premium); }
-.rule-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
-.rule-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--surface-hover); color: var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
-.rule-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--ink); }
-.rule-card p { font-size: 14.5px; color: var(--ink-muted); line-height: 1.5; }
+.rule-card { display: flex; flex-direction: column; height: 100%; padding: 32px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: all var(--dur-base) var(--ease-premium); }
+.rule-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+.rule-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 20px; background: var(--surface-hover); border-radius: var(--r-md); color: var(--ink); }
+.rule-card h3 { margin-bottom: 10px; font-size: 18px; font-weight: 600; color: var(--ink); }
+.rule-card p { font-size: 14.5px; line-height: 1.55; color: var(--ink-muted); }
 @media (max-width: 768px) { .rules-grid { grid-template-columns: 1fr; } }
 
 /* 05. КАЛЕНДАРЬ */
 .calendar-page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 48px clamp(20px, 4vw, 40px); min-height: calc(100dvh - 68px - 200px); }
-.calendar-page h1 { font-size: clamp(32px, 4vw, 42px); margin-bottom: 8px; letter-spacing: -0.03em; }
-.calendar-top-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin-bottom: 32px; }
-.calendar-nav-wrapper { display: flex; align-items: center; gap: 12px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 6px 12px; box-shadow: var(--shadow-sm); }
-.calendar-arrow-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: transparent; border: none; color: var(--ink); text-decoration: none; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s var(--ease-premium); }
+.calendar-page h1 { margin-bottom: 8px; font-size: clamp(32px, 4vw, 42px); letter-spacing: -0.035em; }
+.calendar-top-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.calendar-nav-wrapper { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow-sm); }
+.calendar-arrow-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: transparent; border: none; border-radius: 50%; color: var(--ink); font-size: 18px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background var(--dur-fast) var(--ease-premium); }
 .calendar-arrow-btn:hover { background: var(--surface-hover); }
-.calendar-month-label { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); min-width: 120px; text-align: center; }
-.calendar-today-btn { background: var(--surface-hover); padding: 6px 14px; border-radius: var(--r-pill); font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: none; transition: background 0.2s; margin-left: 8px; }
-.calendar-today-btn:hover { background: var(--line); }
-.month-calendar { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
-.calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--surface-hover); border-bottom: 1px solid var(--line); }
-.calendar-weekdays > div { padding: 12px; text-align: center; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-muted); }
+.calendar-month-label { min-width: 120px; text-align: center; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); }
+.calendar-today-btn { margin-left: 8px; padding: 6px 14px; background: var(--surface-hover); border-radius: var(--r-pill); font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: none; transition: background var(--dur-fast) var(--ease-premium); }
+.calendar-today-btn:hover { background: var(--line-strong); }
+.month-calendar { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
+.calendar-weekdays > div { padding: 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .calendar-week { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--line); }
-.calendar-cell { min-height: 116px; padding: 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; position: relative; color: var(--ink); cursor: pointer; transition: background 0.2s; min-width: 0; overflow: hidden; }
+.calendar-week:last-child { border-bottom: none; }
+.calendar-cell { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 116px; padding: 10px; overflow: hidden; color: var(--ink); border-right: 1px solid var(--line); cursor: pointer; transition: background var(--dur-fast) var(--ease-premium); }
 .calendar-cell:last-child { border-right: none; }
 .calendar-cell:hover { background: var(--surface-hover); }
-.day-number { font-size: 12px; font-weight: 600; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+.day-number { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 50%; }
 .calendar-cell.is-today .day-number { background: var(--ink); color: var(--bg-base); }
-.booking-chip { font-size: 11px; padding: 5px 8px; border-radius: 6px; background: var(--surface-hover); color: var(--ink-muted); font-weight: 500; display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.booking-chip.mine { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); font-weight: 600; }
+.booking-chip { display: block; width: 100%; padding: 5px 8px; background: var(--surface-hover); border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.booking-chip.mine { background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); font-weight: 600; }
 
-/* 06. ПУСТОЕ РАСПИСАНИЕ */
+/* 06. ПУСТОЕ РАСПИСАНИЕ И НАВИГАЦИЯ */
 .empty-row { background: transparent; border: none; }
-.empty-row td { display: table-cell; width: 100%; padding: 60px 20px; text-align: center; background: transparent; border: none; }
-.premium-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0 auto; max-width: 500px; }
-.premium-empty-icon { width: 56px; height: 56px; background: var(--surface-hover); color: var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
+.empty-row td { width: 100%; padding: 60px 20px; background: transparent; border: none; text-align: center; }
+.premium-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 500px; margin: 0 auto; text-align: center; }
+.premium-empty-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 24px; background: var(--surface-hover); border-radius: 50%; color: var(--ink); }
 .premium-empty-icon svg { width: 28px; height: 28px; stroke: currentColor; }
-.premium-empty-state h3 { font-size: 22px; font-weight: 600; margin-bottom: 12px; color: var(--ink); }
-.premium-empty-state p { font-size: 15px; color: var(--ink-muted); line-height: 1.5; margin-bottom: 32px; }
-.premium-empty-state .btn { height: 44px; padding: 0 32px; font-size: 15px; margin: 0 auto; }
+.premium-empty-state h3 { margin-bottom: 12px; font-size: 22px; font-weight: 600; color: var(--ink); }
+.premium-empty-state p { margin-bottom: 32px; font-size: 15px; line-height: 1.55; color: var(--ink-muted); }
 
-.schedule-nav-wrapper { display: flex; align-items: center; gap: 8px; }
-.schedule-nav-wrapper .schedule-nav-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: var(--r-pill); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: all 0.2s var(--ease-premium); }
-.schedule-nav-wrapper .schedule-nav-btn[title="Предыдущий день"], .schedule-nav-wrapper .schedule-nav-btn[title="Следующий день"], .schedule-nav-wrapper span.btn-action { width: 36px; padding: 0; border-radius: 50%; font-size: 18px; }
-.schedule-nav-wrapper .schedule-nav-btn:hover { background: var(--surface-hover); border-color: var(--ink-subtle); }
+/* Навигация расписания */
+.schedule-nav-wrapper {
+    display: inline-flex; align-items: center;
+    background: var(--surface-solid); border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill); padding: 4px; gap: 4px; box-shadow: var(--shadow-sm);
+}
+.schedule-nav-btn, .schedule-today-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 32px; border-radius: var(--r-pill); text-decoration: none;
+    transition: all var(--dur-fast) var(--ease-premium);
+}
+.schedule-nav-btn { width: 32px; color: var(--ink-muted); font-size: 16px; }
+.schedule-nav-btn:hover:not(.is-disabled) { background: var(--surface-hover); color: var(--ink); }
+.schedule-today-btn { padding: 0 16px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.schedule-today-btn:hover:not(.is-disabled) { background: var(--surface-hover); }
+.schedule-nav-btn.is-disabled, .schedule-today-btn.is-disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
 
 /* 07. МОДАЛКА */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 24px; }
-.modal-overlay.is-open { display: flex; }
-.modal-content { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 40px 32px; width: 100%; max-width: 480px; position: relative; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4); animation: modalPop 0.3s var(--ease-premium) both; }
-@keyframes modalPop { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-.modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--surface-hover); border: none; border-radius: 50%; color: var(--ink-muted); cursor: pointer; font-size: 14px; transition: all 0.2s ease; }
+.modal-overlay { position: fixed; inset: 0; display: flex; opacity: 0; visibility: hidden; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); z-index: var(--z-modal); transition: opacity var(--dur-base) var(--ease-premium), visibility var(--dur-base); }
+.modal-overlay.is-open { opacity: 1; visibility: visible; }
+.modal-content { position: relative; width: 100%; max-width: 480px; padding: 40px 32px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); animation: modalPop var(--dur-base) var(--ease-premium) both; }
+@keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-close { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--surface-hover); border: none; border-radius: 50%; color: var(--ink-muted); font-size: 14px; cursor: pointer; transition: all var(--dur-fast) var(--ease-premium); }
 .modal-close:hover { background: var(--line-strong); color: var(--ink); }
-#modal-date { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--ink); margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.modal-booking-item { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--surface-hover); border-radius: var(--r-md); border: 1px solid var(--line); margin-bottom: 12px; }
-.modal-booking-time { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+#modal-date { margin-bottom: 24px; padding-bottom: 16px; font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); border-bottom: 1px solid var(--line); }
+.modal-booking-item { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 20px; background: var(--surface-hover); border: 1px solid var(--line); border-radius: var(--r-md); }
+.modal-booking-time { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--accent); }
 .modal-booking-room { font-size: 18px; font-weight: 600; color: var(--ink); }
 .modal-booking-title { font-size: 15px; color: var(--ink-muted); }
-.modal-booking-user { font-size: 13px; color: var(--ink-subtle); margin-top: 8px; }
-.modal-booking-mine { color: var(--accent); font-weight: 500; margin-left: 4px; }
+.modal-booking-user { margin-top: 8px; font-size: 13px; color: var(--ink-subtle); }
+.modal-booking-mine { margin-left: 4px; font-weight: 500; color: var(--accent); }
+
+/* ================================================================
+   08. ОТМЕНА БРОНИ, ЗАГРУЗКА И МОДАЛКА НА <dialog>
+   ================================================================ */
+
+/* Форма отмены в ячейке таблицы */
+.cancel-form { margin: 0; display: flex; }
+
+/* Анимация удаления строки (классы ставит schedule.js) */
+#bookings-table-body tr {
+    transition: opacity var(--dur-base) var(--ease-premium),
+                transform var(--dur-base) var(--ease-premium);
+}
+#bookings-table-body tr.is-optimistic-removing { opacity: 0.45; }
+#bookings-table-body tr.is-removing { opacity: 0; transform: translateX(12px); }
+
+/* Пока расписание грузится — не принимаем клики */
+#schedule-content[aria-busy="true"] { pointer-events: none; }
+
+/* --- Модалка подтверждения на нативном <dialog> --- */
+.modal-dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--surface-solid);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+.modal-dialog[open] { animation: modalPop var(--dur-base) var(--ease-premium) both; }
+.modal-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+.modal-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px;
+}
+.modal-dialog__title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin: 0;
+}
+/* Гасим акцентную точку от глобального h2::before */
+.modal-dialog__title::before { display: none; }
+.modal-dialog__text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+}
+.modal-dialog__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+.modal-dialog__actions .btn {
+    flex: 1 1 0;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--r-md);
+    box-shadow: none;
+    transform: none;
+}
+
+/* Модификаторы кнопок, которых раньше не было */
+.btn--danger {
+    background: var(--danger);
+    color: var(--ink-inverse);
+    box-shadow: none;
+}
+.btn--danger:hover { background: var(--danger); filter: brightness(0.92); }
+.btn--ghost {
+    background: transparent;
+    color: var(--ink-muted);
+    border: 1px solid var(--line-strong);
+    box-shadow: none;
+}
+.btn--ghost:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--ink-subtle); }
+
+/* ================================================================
+   09. КАЛЕНДАРЬ: чипы броней, дни вне месяца, закрытие модалки
+   ================================================================ */
+.day-bookings { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.booking-chip { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.chip-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.chip-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.booking-chip.more { justify-content: center; background: transparent; border: 1px dashed var(--line-strong); color: var(--ink-subtle); font-size: 10px; }
+.calendar-cell.out-month { opacity: 0.4; }
+.calendar-cell.is-weekend .day-number { color: var(--ink-subtle); }
+.calendar-weekdays .weekend { color: var(--ink-subtle); }
+.calendar-cell.is-clickable { cursor: pointer; }
+.calendar-cell.is-clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.modal-overlay.is-closing { opacity: 0; visibility: hidden; }
+.modal-overlay.is-closing .modal-content { transform: scale(0.97) translateY(6px); }
+.modal-content { transition: transform var(--dur-base) var(--ease-premium); }
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay, .modal-content { transition: none; }
+}

@@ -1,25 +1,100 @@
+/* ================================================================
+   Каркас: контейнер, шапка, подвал
+   Восстановлено по исходной версии + правки:
+   - шапка на var(--surface-glass) вместо rgba-хакa под тему
+   - стили .theme-toggle и .header-form (их не было вообще)
+   ================================================================ */
+
 .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6vw, 80px) clamp(20px, 4vw, 40px); flex: 1 0 auto; }
+
 .vk-header {
     position: sticky; top: 0; z-index: var(--z-sticky); width: 100%;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: var(--surface-glass);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid var(--line);
 }
-@media (prefers-color-scheme: dark) { .vk-header { background: rgba(0, 0, 0, 0.8); } }
-.header-content { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.logo { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.04em; }
-.logo-icon { background: var(--ink); color: var(--bg-base); width: 28px; height: 28px; border-radius: 8px; display: flex; justify-content: center; align-items: center; }
-.logo-icon svg { stroke: currentColor !important; }
+
+.header-content {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 40px);
+    height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+}
+
+.logo {
+    font-family: var(--font-display); font-weight: 700; font-size: 20px;
+    color: var(--ink); text-decoration: none; display: flex; align-items: center;
+    gap: 10px; letter-spacing: -0.04em; flex-shrink: 0;
+}
+
+.logo-icon {
+    background: var(--ink); color: var(--bg-base);
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; justify-content: center; align-items: center;
+}
+
 .nav-links { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.nav-link { text-decoration: none; color: var(--ink-muted); font-weight: 500; font-size: 14px; padding: 0 12px; height: 36px; display: inline-flex; align-items: center; border-radius: var(--r-sm); transition: color 0.2s; }
+
+.nav-link {
+    text-decoration: none; color: var(--ink-muted); font-weight: 500; font-size: 14px;
+    padding: 0 12px; height: 36px; display: inline-flex; align-items: center;
+    border-radius: var(--r-sm); transition: color var(--dur-fast) var(--ease-premium);
+    white-space: nowrap;
+}
 .nav-link:hover { color: var(--ink); }
-.btn-cal-nav { height: 36px; padding: 0 16px; font-size: 13px; font-weight: 500; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.2s ease; }
+.nav-link[aria-current="page"] { color: var(--ink); }
+
+/* Форма «Выйти» — её не было в стилях вообще */
+.header-form { display: flex; align-items: center; margin: 0; }
+
+/* Имя пользователя */
+.header-user {
+    font-size: 14px; color: var(--ink-muted); font-weight: 500;
+    max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.btn-cal-nav {
+    height: 36px; padding: 0 16px; font-size: 13px; font-weight: 500;
+    border-radius: var(--r-pill); border: 1px solid var(--line-strong);
+    background: transparent; color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                border-color var(--dur-fast) var(--ease-premium);
+}
 .btn-cal-nav:hover { background: var(--surface-hover); border-color: var(--ink-subtle); }
+
+/* Переключатель темы — раньше был голым <button> без единого правила */
+.theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; flex: 0 0 36px; padding: 0;
+    background: transparent; border: 1px solid var(--line-strong);
+    border-radius: 50%; color: var(--ink-muted); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                border-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.theme-toggle:hover { background: var(--surface-hover); border-color: var(--ink-subtle); color: var(--ink); }
+.theme-toggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.theme-toggle [data-theme-icon] { display: none; }
+.theme-toggle[data-mode="light"] [data-theme-icon="light"],
+.theme-toggle[data-mode="dark"] [data-theme-icon="dark"],
+.theme-toggle[data-mode="system"] [data-theme-icon="system"] { display: block; }
 
 .site-footer {
     background: transparent; border-top: 1px solid var(--line);
-    color: var(--ink-muted); margin-top: 120px; padding: 60px clamp(20px, 4vw, 40px);
-    font-size: 13px;
+    color: var(--ink-muted); margin-top: 72px;
+    padding: 60px clamp(20px, 4vw, 40px); font-size: 13px;
 }
-.footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
-.footer-logo { display: block; font-family: var(--font-display); font-weight: 700; font-size: 28px; color: var(--ink); margin-bottom: 16px; text-decoration: none; letter-spacing: -0.04em; }
+
+.footer-content {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;
+}
+
+.footer-logo {
+    display: block; font-family: var(--font-display); font-weight: 700; font-size: 28px;
+    color: var(--ink); margin-bottom: 16px; text-decoration: none; letter-spacing: -0.04em;
+}
+
+.footer-sub { color: var(--ink-subtle); }

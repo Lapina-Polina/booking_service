@@ -154,6 +154,17 @@ export function initPickers() {
         }
 
         updateUIStates(true);
+
+        // Выравниваем активный слот по центру в обоих барабанах
+        const centerActive = (picker) => {
+            const active = picker.querySelector('.active');
+            if (!active) return;
+            picker.scrollTop = active.offsetTop - (picker.clientHeight - active.offsetHeight) / 2;
+        };
+        requestAnimationFrame(() => {
+            centerActive(startPicker);
+            centerActive(endPicker);
+        });
     }
 
     function autoSelectTime() {

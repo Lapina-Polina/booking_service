@@ -4,14 +4,14 @@
 {% block title %}Редактирование | CORE{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 800px; margin: 40px auto; padding: 32px;">
-    <div style="margin-bottom: 24px;">
-        <h2 style="margin-bottom: 8px;">Редактирование брони</h2>
-        <p style="color: var(--text-muted); font-size: 15px; margin: 0;">Внесите изменения и сохраните</p>
+<div class="card edit-card">
+    <div>
+        <h2 class="no-dot">Редактирование брони</h2>
+        <p class="edit-sub">Внесите изменения и сохраните</p>
     </div>
 
     {% if form.errors %}
-        <div style="margin-bottom: 24px; padding: 16px; background: #FEF2F2; color: #991B1B; border-radius: 8px; font-size: 14px; border: 1px solid #FECACA;">
+        <div class="edit-errors" role="alert">
             {% for field in form %}
                 {% for error in field.errors %}{{ error }}<br>{% endfor %}
             {% endfor %}
@@ -22,40 +22,63 @@
     <form method="post" action="" class="booking-form" novalidate>
         {% csrf_token %}
 
-        <!-- Тот же flex-row, что и на главной -->
         <div class="flex-row">
-            <div class="form-group" style="flex: 1;">
+            <div class="form-group {% if form.room.errors %}has-error{% endif %}">
                 <label>Локация</label>
-                {{ form.room }}
+                <div class="custom-select-wrapper" id="custom-room-select">
+                    <div class="custom-select-trigger">
+                        <span id="room-trigger-text">{% if form.instance.room %}{{ form.instance.room.name }}{% else %}Выберите переговорную{% endif %}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="custom-options" role="listbox" aria-label="Переговорная">
+                        {% for r in form.room.field.queryset %}
+                            <div class="custom-option{% if form.instance.room_id == r.id %} selected{% endif %}"
+                                 data-value="{{ r.id }}"
+                                 role="option"
+                                 aria-selected="{% if form.instance.room_id == r.id %}true{% else %}false{% endif %}">{{ r.name }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-hidden">{{ form.room }}</div>
+                {% if form.room.errors %}<span class="field-error">{{ form.room.errors.0 }}</span>{% endif %}
             </div>
-            <div class="form-group" style="flex: 1;">
-                <label>Цель встречи</label>
+
+            <div class="form-group {% if form.title.errors %}has-error{% endif %}">
+                <label for="{{ form.title.id_for_label }}">Цель встречи</label>
                 {{ form.title }}
+                {% if form.title.errors %}<span class="field-error">{{ form.title.errors.0 }}</span>{% endif %}
             </div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 24px;">
+        <div class="form-group {% if form.start_time.errors or form.end_time.errors %}has-error{% endif %}">
             <label>Выберите дату</label>
-            <div class="calendar-grid" id="date-picker"></div>
-            <div style="display: none;">{{ form.start_time }}{{ form.end_time }}</div>
+            <div class="calendar-grid" id="date-picker"
+                 data-now="{{ server_now|date:'c' }}"
+                 data-max-hours="{{ max_booking_hours|default:4 }}"></div>
+            <div class="form-hidden">{{ form.start_time }}{{ form.end_time }}</div>
+            {% if form.start_time.errors or form.end_time.errors %}
+                <span class="field-error">
+                    {% if form.start_time.errors %}{{ form.start_time.errors.0 }}{% endif %}
+                    {% if form.end_time.errors %} {{ form.end_time.errors.0 }}{% endif %}
+                </span>
+            {% endif %}
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px;">
-            <div>
-                <label style="display: block; margin-bottom: 12px; font-size: 13px; font-weight: 600; text-transform: uppercase;">Начало</label>
-                <div id="start-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+        <div class="time-picker-row">
+            <div class="time-picker-col">
+                <label id="start-picker-label">Начало</label>
+                <div id="start-picker" role="listbox" aria-labelledby="start-picker-label"></div>
             </div>
-            <div>
-                <label style="display: block; margin-bottom: 12px; font-size: 13px; font-weight: 600; text-transform: uppercase;">Окончание</label>
-                <div id="end-picker" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;"></div>
+            <div class="time-picker-col">
+                <label id="end-picker-label">Окончание</label>
+                <div id="end-picker" role="listbox" aria-labelledby="end-picker-label"></div>
             </div>
         </div>
 
-        <div style="display: flex; gap: 16px;">
-            <button type="submit" class="btn" style="flex: 1; height: 48px; font-size: 15px;">Сохранить</button>
-            <a href="{% url 'room_list' %}" class="btn btn-outline" style="flex: 1; height: 48px; font-size: 15px;">Отмена</a>
+        <div class="edit-actions">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="{% url 'room_list' %}" class="btn-reset-filters">Отмена</a>
         </div>
     </form>
 </div>
-
 {% endblock %}

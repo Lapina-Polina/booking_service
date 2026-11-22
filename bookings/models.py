@@ -95,48 +95,81 @@ class Booking(models.Model):
         return f'{self.room.name} — {self.title or "Встреча"} ({self.start_time:%d.%m %H:%M})'
 
     def clean(self):
-        """
-        Комплексная валидация бизнес-правил бронирования.
-        Проверяет хронологию, лимиты, пересечения и часовые пояса.
-        """
         super().clean()
 
         if not self.room_id or not self.start_time or not self.end_time:
             return
 
-        if self.end_time <= self.start_time:
-            raise ValidationError({'end_time': 'Время окончания должно быть позже начала.'})
-
-        if (self.end_time - self.start_time) > timedelta(hours=4):
-            raise ValidationError({'end_time': 'Максимальная длительность бронирования — 4 часа.'})
-
-        if self.start_time.date() != self.end_time.date():
-            raise ValidationError({'end_time': 'Бронирование не может пересекать полночь.'})
-
-        now = timezone.now()
-        start = self.start_time
+        start, end = self.start_time, self.end_time
         if timezone.is_naive(start):
             start = timezone.make_aware(start, timezone.get_current_timezone())
+        if timezone.is_naive(end):
+            end = timezone.make_aware(end, timezone.get_current_timezone())
 
+        if end <= start:
+            raise ValidationError({'end_time': 'Время окончания должно быть позже начала.'})
+
+        if (end - start) > timedelta(hours=settings.MAX_BOOKING_HOURS):
+            raise ValidationError(
+                {'end_time': f'Максимальная длительность — {settings.MAX_BOOKING_HOURS} ч.'}
+            )
+
+        # ВАЖНО: сравниваем ЛОКАЛЬНЫЕ даты, а не UTC
+        if timezone.localtime(start).date() != timezone.localtime(end).date():
+            raise ValidationError({'end_time': 'Бронирование не может пересекать полночь.'})
+
+        # прошедшее время: редактирование уже начавшейся встречи разрешаем
         start_changed = True
         if self.pk:
             old_start = (
-                Booking.objects
-                .filter(pk=self.pk)
-                .values_list('start_time', flat=True)
-                .first()
+                Booking.objects.filter(pk=self.pk)
+                .values_list('start_time', flat=True).first()
             )
-            if old_start is not None:
-                if timezone.is_naive(old_start):
-                    old_start = timezone.make_aware(old_start, timezone.get_current_timezone())
-                if old_start == start:
-                    start_changed = False
+            if old_start is not None and old_start == start:
+                start_changed = False
 
-        if start_changed and start <= now:
+        if start_changed and start <= timezone.now():
             raise ValidationError({'start_time': 'Нельзя бронировать на прошедшее время.'})
 
         if self.status == self.STATUS_CANCELLED:
             return
+
+        conflicts = Booking.objects.filter(
+            room=self.room, status=self.STATUS_ACTIVE,
+            start_time__lt=end, end_time__gt=start,
+        ).exclude(pk=self.pk) if self.pk else Booking.objects.filter(
+            room=self.room, status=self.STATUS_ACTIVE,
+            start_time__lt=end, end_time__gt=start,
+        )
+        if conflicts.exists():
+            raise ValidationError('На это время комната уже забронирована.')
+
+        if self.user_id:
+            same_user = Booking.objects.filter(
+                user_id=self.user_id, status=self.STATUS_ACTIVE,
+                start_time__lt=end, end_time__gt=start,
+            )
+            if self.pk:
+                same_user = same_user.exclude(pk=self.pk)
+            if same_user.exists():
+                raise ValidationError('Вы уже забронировали другую комнату на это время.')
+
+            local_day = timezone.localtime(start).date()
+            day_start = timezone.make_aware(
+                datetime.combine(local_day, dtime.min), timezone.get_current_timezone()
+            )
+            day_end = day_start + timedelta(days=1)
+
+            daily = Booking.objects.filter(
+                user_id=self.user_id, status=self.STATUS_ACTIVE,
+                start_time__gte=day_start, start_time__lt=day_end,
+            )
+            if self.pk:
+                daily = daily.exclude(pk=self.pk)
+            if daily.count() >= settings.MAX_BOOKINGS_PER_DAY:
+                raise ValidationError(
+                    f'Лимит бронирований на день — {settings.MAX_BOOKINGS_PER_DAY}.'
+                )
 
         # 5. Пересечение для КОМНАТЫ
         conflicts = Booking.objects.filter(

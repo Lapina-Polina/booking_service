@@ -5,6 +5,7 @@
 [![Django](https://img.shields.io/badge/django-6.1-092E20.svg)](https://www.djangoproject.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED.svg)](https://docs.docker.com/compose/)
+![CI](https://github.com/Lapina-Polina/booking_service/actions/workflows/ci.yml/badge.svg)
 
 **CORE** — веб-приложение для централизованного управления переговорными пространствами организации. Система позволяет сотрудникам находить свободные комнаты, создавать и управлять бронированиями, отслеживать занятость помещений и анализировать эффективность использования ресурсов.
 

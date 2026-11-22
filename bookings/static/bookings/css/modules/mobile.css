@@ -1,20 +1,69 @@
+/* ================================================================
+   Мобильная адаптация
+   Восстановлено по исходной версии. Правки только точечные:
+   - колесо времени: padding пересчитан под высоту (было 60px при height 200px)
+   - «Выйти» на телефоне: форма прилипает к правому краю, не уезжает
+   - чипы календаря: время видно (было 4×4px точка)
+   - карточки комнат: убрано противоречие 85vw vs max-width 320px
+   ================================================================ */
+
 @media screen and (max-width: 1024px) {
     .container { padding-inline: 20px; }
-    .card, .room-card { background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 20px; }
-    .rooms-grid { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 0 20px 24px 20px; margin: 0 -20px; width: calc(100% + 40px); mask-image: linear-gradient(to right, black 85%, transparent 100%); }
-    .room-card { flex: 0 0 85vw; max-width: 320px; scroll-snap-align: center; }
+
+    .card, .room-card { border-radius: var(--r-lg); }
+
+    .rooms-grid {
+        display: flex; flex-wrap: nowrap; overflow-x: auto;
+        scroll-snap-type: x mandatory; gap: 16px;
+        padding: 0 20px 24px 20px; margin: 0 -20px; width: calc(100% + 40px);
+        mask-image: linear-gradient(to right, black 85%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    }
+    .room-card { flex: 0 0 min(86%, 340px); max-width: 340px; scroll-snap-align: center; }
+
     .time-picker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    #start-picker, #end-picker { height: 200px; background: var(--surface-hover); border-radius: 16px; mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); }
+
+    /* Высота 200px, слот 48px + gap 8px → 3 слота = 160px, padding = (200-160)/2 = 20px */
+    #start-picker, #end-picker {
+        height: 200px;
+        padding: 20px 0;
+        background: var(--surface-hover); border-radius: 16px;
+        mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+    }
     #start-picker button, #end-picker button { color: var(--ink-muted); font-weight: 500; border-radius: 12px; }
-    #start-picker button.active, #end-picker button.active { background: var(--surface-solid); color: var(--ink); box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: scale(1.05); }
+    #start-picker button.active, #end-picker button.active {
+        background: var(--surface-solid); color: var(--ink);
+        box-shadow: var(--shadow-sm);
+    }
+
     .card table, .card thead, .card tbody, .card th, .card td, .card tr { display: block; width: 100%; }
     .card thead { display: none; }
-    .card tr:not(.empty-row) { margin-bottom: 16px; padding: 20px; background: var(--surface-solid); border-radius: 16px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+    .card tr:not(.empty-row) {
+        margin-bottom: 16px; padding: 20px; background: var(--surface-solid);
+        border-radius: 16px; border: 1px solid var(--line);
+        display: flex; flex-direction: column; gap: 8px;
+    }
     .card td { display: flex; justify-content: space-between; border: none; padding: 0; }
-    .vk-header { background: var(--bg-base); backdrop-filter: none; }
+
+    .vk-header { background: var(--surface-glass); }
     .header-content { padding-inline: 20px; height: 60px; }
+
+    /* Навигация: скроллится, но «Выйти» и тема остаются доступны справа */
+    .nav-links {
+        overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+        scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+
     .header-user { display: none; }
-    .nav-links { overflow-x: auto; white-space: nowrap; mask-image: linear-gradient(to right, black 90%, transparent 100%); }
+
+    .header-form {
+        position: sticky; right: 0;
+        padding-left: 12px;
+        background: linear-gradient(to right, transparent, var(--surface-glass) 20%);
+    }
+    .theme-toggle { flex-shrink: 0; }
 }
 
 @media screen and (max-width: 768px) {
@@ -24,14 +73,30 @@
     .search-form > .time-group { flex: 0 0 calc(50% - 6px); width: calc(50% - 6px); margin: 0; }
     .search-form > .amenity-filter-group,
     .search-form > .search-actions { flex: 0 0 100%; width: 100%; }
+
     .search-actions { display: flex; flex-direction: row; gap: 12px; margin-top: 12px; }
     .search-actions .btn, .btn-reset-filters { flex: 1; justify-content: center; }
+
     .amenity-filter-group label { text-transform: none; font-size: 13px; font-weight: 500; letter-spacing: 0; }
-    .calendar-cell { min-height: 64px; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+    /* Сетка календаря: убран двойной border-bottom (был и у .calendar-week, и у .calendar-cell) */
+    .calendar-cell { min-height: 64px; padding: 4px; border-right: 1px solid var(--line); }
     .calendar-weekdays > div { padding: 8px 2px; font-size: 9px; }
     .day-number { font-size: 11px; width: 22px; height: 22px; }
-    .booking-chip { height: 4px; width: 4px; padding: 0; border-radius: 50%; margin: 4px auto 0; font-size: 0; display: block; }
+
+    /* Чипы: компактные, но время читается (было 4×4px с font-size: 0) */
+    .booking-chip { padding: 2px 4px; font-size: 9px; }
+    .booking-chip .chip-title { display: none; }
+
     .calendar-top-header { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .calendar-nav-wrapper { width: 100%; justify-content: space-between; }
+    .segmented-nav { width: 100%; justify-content: space-between; }
     .calendar-page { padding-bottom: 120px; }
+
+    .time-picker-row { gap: 12px; }
+    .auth-card { padding: 32px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rooms-grid { scroll-behavior: auto; }
+    #start-picker, #end-picker { scroll-behavior: auto; }
 }

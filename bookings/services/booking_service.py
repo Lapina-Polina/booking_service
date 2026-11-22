@@ -1,48 +1,83 @@
-"""
-Сервис бронирований: создание, изменение, отмена.
+"""Сервис бронирований: создание, изменение, отмена.
 
-Единственный источник правды для бизнес-правил — Booking.clean()
-(см. models.py). Сервис отвечает только за:
-  - блокировку строки комнаты (сериализация конкурентных запросов);
-  - транзакционность.
+Единственный источник правды для бизнес-правил — Booking.clean().
+Сервис отвечает только за:
+  - блокировку строк (сериализация конкурентных запросов);
+  - транзакционность;
+  - перевод IntegrityError от ExclusionConstraint в ValidationError.
 
-Валидация (пересечения, лимиты, прошлое, длительность) выполняется
-в Booking.clean(), который вызывается автоматически через save() →
-full_clean(). Дублировать проверки в сервисе не нужно — это гарантирует
-отсутствие расхождений между web- и API-путями.
+Блокируются ДВЕ строки: пользователь и комната.
+  - room  — брони одной комнаты (это же ловит ExclusionConstraint);
+  - user  — правила «не более N в день» и «не в двух комнатах одновременно»,
+            которые constraint поймать не может: room_id у броней разный.
+Порядок блокировок фиксирован (user → room), иначе два встречных запроса
+дают дедлок.
 """
-from django.db import transaction
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 
 from bookings.models import Booking, Room
+
+User = get_user_model()
+
+# SQLSTATE нарушения exclusion constraint в PostgreSQL
+EXCLUSION_VIOLATION = '23P01'
+
+
+def _lock(user_id, *room_ids):
+    """Блокирует пользователя и комнаты в фиксированном порядке."""
+    User.objects.select_for_update().filter(pk=user_id).first()
+    for room_id in sorted({rid for rid in room_ids if rid}):
+        Room.objects.select_for_update().get(pk=room_id)
+
+
+def _as_validation_error(exc):
+    """ExclusionConstraint → ValidationError. Остальное пробрасываем."""
+    cause = getattr(exc, '__cause__', None) or exc
+    pgcode = getattr(cause, 'pgcode', None) or getattr(cause, 'sqlstate', None)
+    if pgcode == EXCLUSION_VIOLATION:
+        return ValidationError(
+            'Этот слот только что заняли. Выберите другое время.'
+        )
+    return None
 
 
 @transaction.atomic
 def create_booking(user, room, start_time, end_time, title=None):
-    """
-    Создаёт активную бронь.
-
-    select_for_update() сериализует конкурентные запросы на одну комнату:
-    второй запрос ждёт коммита первого. Финальную защиту от пересечений
-    обеспечивает ExclusionConstraint в PostgreSQL.
-    """
-    Room.objects.select_for_update().get(pk=room.pk)
-    return Booking.objects.create(
-        user=user,
-        room=room,
-        start_time=start_time,
-        end_time=end_time,
-        title=title or "",
-        status=Booking.STATUS_ACTIVE,
-    )
+    """Создаёт активную бронь."""
+    _lock(user.pk, room.pk)
+    try:
+        with transaction.atomic():   # savepoint: ловим IntegrityError, не ломая внешнюю транзакцию
+            return Booking.objects.create(
+                user=user,
+                room=room,
+                start_time=start_time,
+                end_time=end_time,
+                title=title or "",
+                status=Booking.STATUS_ACTIVE,
+            )
+    except IntegrityError as exc:
+        translated = _as_validation_error(exc)
+        if translated is None:
+            raise
+        raise translated from exc
 
 
 @transaction.atomic
-def update_booking(booking, room=None, start_time=None, end_time=None, title=None):
-    """
-    Обновляет бронь. None = «не менять», "" для title = очистить.
-    """
+def update_booking(booking, user=None, room=None, start_time=None,
+                   end_time=None, title=None):
+    """Обновляет бронь. None = «не менять», "" для title = очистить."""
+    if booking.status == Booking.STATUS_CANCELLED:
+        raise ValidationError('Нельзя изменить отменённое бронирование.')
+
     target_room = room if room is not None else booking.room
-    Room.objects.select_for_update().get(pk=target_room.pk)
+    # блокируем и старую, и новую комнату: при переносе затрагиваются обе
+    _lock(
+        (user or booking.user).pk,
+        booking.room_id,
+        target_room.pk,
+    )
 
     if room is not None:
         booking.room = room
@@ -53,7 +88,14 @@ def update_booking(booking, room=None, start_time=None, end_time=None, title=Non
     if title is not None:
         booking.title = title
 
-    booking.save()
+    try:
+        with transaction.atomic():
+            booking.save()
+    except IntegrityError as exc:
+        translated = _as_validation_error(exc)
+        if translated is None:
+            raise
+        raise translated from exc
     return booking
 
 
@@ -63,5 +105,5 @@ def cancel_booking(booking):
     if booking.status == Booking.STATUS_CANCELLED:
         return booking
     booking.status = Booking.STATUS_CANCELLED
-    booking.save(update_fields=["status"])
+    booking.save(update_fields=['status'])
     return booking

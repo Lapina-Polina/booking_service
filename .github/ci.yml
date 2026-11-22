@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: booking
+          POSTGRES_USER: booking
+          POSTGRES_PASSWORD: booking
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_DEBUG: '1'
+      DJANGO_SECRET_KEY: 'ci-only-key-not-used-in-production-0123456789abcdefghij'
+      POSTGRES_HOST: localhost
+      POSTGRES_DB: booking
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Расширение btree_gist
+        run: |
+          PGPASSWORD=booking psql -h localhost -U booking -d booking \
+            -c "CREATE EXTENSION IF NOT EXISTS btree_gist;"
+
+      - name: Зависимости
+        run: pip install -r requirements.txt
+
+      - name: Миграции консистентны
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Django check
+        run: python manage.py check
+
+      - name: Тесты
+        run: python manage.py test bookings.tests -v 2

@@ -19,10 +19,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / '.env')
 
+
+def env_bool(name: str, default: str = '0') -> bool:
+    """Читает булеву переменную окружения: 1/true/yes/on = True."""
+    return os.getenv(name, default).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
 # ===========================================================================
 # 2. БЕЗОПАСНОСТЬ (Security)
 # ===========================================================================
-DEBUG = os.getenv('DJANGO_DEBUG', '0').lower() in ('1', 'true', 'yes')
+DEBUG = env_bool('DJANGO_DEBUG')
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
@@ -56,7 +62,12 @@ ALLOWED_HOSTS = [
 ]
 
 # HTTPS-режим
-USE_HTTPS = os.getenv('DJANGO_USE_HTTPS', '0').lower() in ('1', 'true', 'yes')
+USE_HTTPS = env_bool('DJANGO_USE_HTTPS')
+
+if not DEBUG and len(SECRET_KEY) < 50:
+    import warnings
+
+    warnings.warn('DJANGO_SECRET_KEY короче 50 символов — сгенерируй новый.', RuntimeWarning)
 
 # ===========================================================================
 # 3. БАЗОВАЯ ЗАЩИТА (Включается ВСЕГДА, даже без HTTPS)
@@ -93,6 +104,7 @@ INSTALLED_APPS = [
     # Сторонние библиотеки
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',  # отзыв refresh-токенов
     'drf_spectacular',
 
     # Локальные приложения
@@ -147,6 +159,8 @@ if os.getenv('POSTGRES_HOST'):
             'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
             'PORT': os.getenv('POSTGRES_PORT', '5432'),
             'CONN_MAX_AGE': 60,
+            # Проверяет, живо ли соединение из пула, прежде чем его отдать
+            'CONN_HEALTH_CHECKS': True,
             'OPTIONS': {'connect_timeout': 10},
         }
     }
@@ -167,6 +181,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
+
+# В CI и тестах стойкость хеша не проверяется — экономим минуты прогона.
+# Включается только переменной окружения, в production не влияет.
+if env_bool('DJANGO_TEST_FAST_HASH') or os.getenv('GITHUB_ACTIONS'):
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 # ===========================================================================
 # 8. ИНТЕРНАЦИОНАЛИЗАЦИЯ
@@ -189,7 +208,11 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG else
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
     },
 }
 
@@ -215,9 +238,11 @@ if USE_HTTPS:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
+
     SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_HSTS_SECONDS', '0'))
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+    # include_subdomains/preload имеют смысл только при включённом HSTS
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+    SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
 else:
     CSRF_TRUSTED_ORIGINS = [
         'http://localhost:8000',
@@ -264,6 +289,12 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': False,
         },
+        # Попытки подбора пароля, подозрительные запросы — видно на демо
+        'django.security': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'bookings': {
             'handlers': ['console'],
             'level': 'INFO',
@@ -300,6 +331,10 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    # Каждый refresh выдаёт новую пару, старый уходит в blacklist
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
 }
 
 SPECTACULAR_SETTINGS = {
@@ -315,16 +350,26 @@ SPECTACULAR_SETTINGS = {
 # ===========================================================================
 EMAIL_BACKEND = os.getenv(
     'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend', # В консоль для тестов
+    'django.core.mail.backends.console.EmailBackend',
 )
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT') or '25')
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '0') == '1'
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS')      # порт 587
+EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL')      # порт 465 (TLS и SSL несовместимы)
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'CORE <noreply@core.local>')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL               # от кого уходят письма об ошибках 500
+EMAIL_SUBJECT_PREFIX = '[CORE] '
 
 # ===========================================================================
-# 15. АДМИНИСТРАТОРЫ
+# 15. БИЗНЕС-ПРАВИЛА БРОНИРОВАНИЯ
+# ===========================================================================
+MAX_BOOKING_HOURS = int(os.getenv('MAX_BOOKING_HOURS', '4'))
+MAX_BOOKINGS_PER_DAY = int(os.getenv('MAX_BOOKINGS_PER_DAY', '3'))
+
+# ===========================================================================
+# 16. АДМИНИСТРАТОРЫ
 # ===========================================================================
 ADMINS = [('CORE Admin', os.getenv('ADMIN_EMAIL', 'admin@core.local'))]

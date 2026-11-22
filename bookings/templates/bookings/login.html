@@ -7,12 +7,11 @@
 <div class="auth-wrapper">
     <div class="card auth-card">
 
-        <h2 style="text-align: center; margin-bottom: 8px;">Вход в систему</h2>
-        <p style="text-align: center; color: var(--ink-muted); margin-bottom: 32px; font-size: 14px;">Управляйте пространством и временем</p>
+        <h2 class="auth-title auth-title--center no-dot">Вход в систему</h2>
+        <p class="auth-sub auth-sub--center">Управляйте пространством и временем</p>
 
-        <!-- ВЫВОД ОШИБКИ -->
         {% if form.non_field_errors %}
-            <div class="form-errors-box" style="margin-bottom: 24px;">
+            <div class="form-errors-box" role="alert">
                 {% for error in form.non_field_errors %}
                     <span>{{ error }}</span>
                 {% endfor %}
@@ -23,10 +22,10 @@
             {% csrf_token %}
 
             <!-- ПОЛЕ: ИМЯ ПОЛЬЗОВАТЕЛЯ -->
-            <div class="form-group" style="margin-bottom: 20px;">
+            <div class="form-group auth-field">
                 <label for="id_username">Имя пользователя</label>
                 <div class="input-with-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
@@ -34,22 +33,22 @@
                 </div>
             </div>
 
-            <!-- ПОЛЕ: ПАРОЛЬ + ССЫЛКА "ЗАБЫЛИ ПАРОЛЬ?" -->
-            <div class="form-group" style="margin-bottom: 28px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                    <label for="id_password" style="margin: 0;">Пароль</label>
-                    <a href="{% url 'password_reset' %}" class="auth-link" style="font-size: 12px;">Забыли пароль?</a>
+            <!-- ПОЛЕ: ПАРОЛЬ + ССЫЛКА «ЗАБЫЛИ ПАРОЛЬ?» -->
+            <div class="form-group auth-field--last">
+                <div class="auth-label-row">
+                    <label for="id_password">Пароль</label>
+                    <a href="{% url 'password_reset' %}" class="auth-link auth-link--sm">Забыли пароль?</a>
                 </div>
                 <div class="input-with-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                     <input type="password" name="password" id="id_password" class="input-field" required autocomplete="current-password">
 
-                    <!-- ГЛАЗИК -->
-                    <button type="button" class="toggle-password" data-target="id_password" aria-label="Показать пароль">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" class="toggle-password" data-target="id_password"
+                            aria-label="Показать пароль" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
@@ -57,15 +56,12 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn" style="width: 100%; height: 48px; font-size: 15px;">
-                Войти
-            </button>
+            <button type="submit" class="btn btn--block">Войти</button>
         </form>
 
-        <p style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-muted);">
+        <p class="auth-footer">
             Нет аккаунта? <a href="{% url 'register' %}" class="auth-link">Зарегистрироваться</a>
         </p>
     </div>
 </div>
-
 {% endblock %}

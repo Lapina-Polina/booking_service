@@ -263,23 +263,33 @@
                     {% endif %}
                 </div>
 
-                <div class="schedule-nav-wrapper">
-                    {% if filter_date != today_date %}
-                        <a href="?date={{ today_date }}" class="btn-action schedule-nav-btn" data-date="{{ today_date }}" style="height: 36px; padding: 0 12px; font-size: 13px;">Сегодня</a>
+                <nav class="segmented-nav" aria-label="Навигация по дням">
+                    {% if prev_date %}
+                    <a href="?date={{ prev_date }}" class="segmented-nav__btn" data-date="{{ prev_date }}" aria-label="Предыдущий день">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+                    </a>
+                    {% else %}
+                    <span class="segmented-nav__btn" aria-disabled="true" aria-label="Предыдущий день">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+                    </span>
                     {% endif %}
 
-                    {% if prev_date %}
-                        <a href="?date={{ prev_date }}" class="btn-action schedule-nav-btn" data-date="{{ prev_date }}" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Предыдущий день">←</a>
+                    {% if filter_date != today_date %}
+                    <a href="?date={{ today_date }}" class="segmented-nav__action" data-date="{{ today_date }}">Сегодня</a>
                     {% else %}
-                        <span class="btn-action" style="height: 36px; width: 36px; padding: 0; justify-content: center; opacity: 0.4; cursor: not-allowed;">←</span>
+                    <span class="segmented-nav__action" aria-disabled="true">Сегодня</span>
                     {% endif %}
 
                     {% if next_date %}
-                        <a href="?date={{ next_date }}" class="btn-action schedule-nav-btn" data-date="{{ next_date }}" style="height: 36px; width: 36px; padding: 0; justify-content: center;" title="Следующий день">→</a>
+                    <a href="?date={{ next_date }}" class="segmented-nav__btn" data-date="{{ next_date }}" aria-label="Следующий день">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+                    </a>
                     {% else %}
-                        <span class="btn-action" style="height: 36px; width: 36px; padding: 0; justify-content: center; opacity: 0.4; cursor: not-allowed;">→</span>
+                    <span class="segmented-nav__btn" aria-disabled="true" aria-label="Следующий день">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+                    </span>
                     {% endif %}
-                </div>
+                </nav>
             </div>
 
             <div class="schedule-table-wrapper">

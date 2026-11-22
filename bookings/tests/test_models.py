@@ -135,3 +135,51 @@ class BookingModelTests(TestCase):
         b.status = Booking.STATUS_CANCELLED
         b.save(update_fields=['status'])
         self.assertEqual(b.status, Booking.STATUS_CANCELLED)
+
+    def test_booking_after_midnight_moscow_is_allowed(self):
+        # 01:00 МСК = 22:00 UTC предыдущего дня — не должно считаться «через полночь»
+        start = timezone.make_aware(datetime(2026, 12, 1, 1, 0))
+        end = timezone.make_aware(datetime(2026, 12, 1, 1, 45))
+        Booking.objects.create(user=self.user, room=self.room,
+                               start_time=start, end_time=end)  # не должно падать
+
+    def test_booking_crossing_local_midnight_is_rejected(self):
+        start = timezone.make_aware(datetime(2026, 12, 1, 23, 30))
+        end = timezone.make_aware(datetime(2026, 12, 2, 0, 30))
+        with self.assertRaises(ValidationError):
+            Booking.objects.create(user=self.user, room=self.room,
+                                   start_time=start, end_time=end)
+
+    def test_parallel_booking_same_slot_creates_one(self):
+        """Два потока в один слот: одна бронь, второй — ValidationError."""
+        import threading
+        from django.core.exceptions import ValidationError
+        from django.db import connections
+        from bookings.services.booking_service import create_booking
+
+        start = timezone.now() + timedelta(days=2)
+        start = start.replace(hour=10, minute=0, second=0, microsecond=0)
+        end = start + timedelta(hours=1)
+
+        errors, created = [], []
+        barrier = threading.Barrier(2)
+
+        def worker(tag):
+            barrier.wait()
+            try:
+                created.append(
+                    create_booking(self.user, self.room, start, end, f't-{tag}').pk
+                )
+            except ValidationError as exc:
+                errors.append(exc)
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=worker, args=(t,)) for t in ('A', 'B')]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(len(created), 1, 'должна создаться ровно одна бронь')
+        self.assertEqual(len(errors), 1, 'второй поток должен получить ValidationError')

@@ -1,0 +1,94 @@
+/* ================================================================
+   auth.css — вход, регистрация, сброс пароля, страницы ошибок
+   Подключается в style.css перед mobile.css
+   ================================================================ */
+
+/* Заголовок без акцентной точки (h2::before из base.css) */
+.no-dot::before { display: none; }
+
+/* ---------- Auth-страницы ---------- */
+.auth-title { font-size: 28px; line-height: 1.2; margin-bottom: 8px; text-align: left; }
+.auth-title--center { text-align: center; }
+.auth-sub { color: var(--ink-muted); font-size: 15px; line-height: 1.5; margin-bottom: 32px; text-align: left; }
+.auth-sub--center { text-align: center; }
+.auth-card .form-errors-box { margin-bottom: 24px; }
+.auth-field { margin-bottom: 20px; }
+.auth-field--last { margin-bottom: 28px; }
+.auth-label-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+.auth-label-row label { margin: 0; }
+.auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-muted); }
+.auth-link--sm { font-size: 12px; }
+.btn--block { width: 100%; }
+
+/* Поле с кнопкой-действием справа (глаз, очистка) */
+.input-with-icon .input-field--with-action { padding-right: 48px; }
+
+/* Подсказка с левой акцентной полоской */
+.auth-hint { border-left: 3px solid var(--accent-line); padding-left: 16px; margin-bottom: 32px; }
+.auth-hint__title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.auth-hint__text { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+
+/* Служебный контейнер для полей, которыми управляет JS.
+   display:none, а не visually-hidden — иначе в него можно попасть табом. */
+.form-hidden { display: none; }
+
+/* ---------- Кнопка «показать пароль» ---------- */
+.toggle-password { position: absolute; }
+.toggle-password svg { transition: opacity var(--dur-fast) var(--ease-premium); }
+.toggle-password.is-visible svg { opacity: 0.4; }
+.toggle-password.is-visible::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: translateY(-50%) rotate(-45deg);
+    pointer-events: none;
+}
+
+/* Safari/Edge рисуют свою иконку пароля поверх нашей — убираем */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+
+/* ---------- Страницы ошибок ---------- */
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+}
+.error-page__code {
+    font-family: var(--font-display);
+    font-size: clamp(96px, 18vw, 180px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--ink-subtle) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.error-page__code--danger {
+    background-image: linear-gradient(90deg, var(--danger) 0%, var(--ink-subtle) 100%);
+}
+.error-page__title { justify-content: center; font-size: 28px; margin-bottom: 16px; }
+.error-page__text {
+    color: var(--ink-muted);
+    font-size: 17px;
+    max-width: 450px;
+    margin-bottom: 40px;
+    line-height: 1.6;
+}
+.error-page .btn { padding: 0 32px; font-size: 15px; }
+
+@media (max-width: 480px) {
+    .auth-title { font-size: 24px; }
+    .error-page__title { font-size: 22px; }
+    .error-page__text { font-size: 15px; }
+}
