@@ -1,3 +1,11 @@
+/* ================================================================
+   База: токены, сброс, типографика, анимации
+   Добавлено: --dur-*, --r-xl, --surface-glass, --shadow-lg,
+   --accent-glow, --focus-ring (без них модалка, шапка и переходы
+   молча отбрасывались браузером).
+   Исправлено: .visually-hidden больше не удаляет текст из a11y-дерева.
+   ================================================================ */
+
 :root {
     color-scheme: light;
     --bg-base: #FFFFFF;
@@ -5,6 +13,7 @@
     --surface-hover: #F5F5F7;
     --surface-sunken: #F5F5F7;
     --surface-input: #FFFFFF;
+    --surface-glass: rgba(255, 255, 255, 0.80);
 
     --ink: #1D1D1F;
     --ink-muted: #86868B;
@@ -16,6 +25,7 @@
     --accent-soft: rgba(0, 113, 227, 0.08);
     --accent-line: rgba(0, 113, 227, 0.30);
     --accent-on: #FFFFFF;
+    --accent-glow: rgba(0, 113, 227, 0.18);
 
     --spotlight-color: rgba(0, 0, 0, 0.04);
 
@@ -24,16 +34,27 @@
 
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 24px 56px -16px rgba(0, 0, 0, 0.20);
+
+    --focus-ring: 0 0 0 4px var(--accent-glow);
 
     --r-sm: 8px;
     --r-md: 12px;
     --r-lg: 18px;
+    --r-xl: 24px;
     --r-pill: 999px;
 
     --font: 'Inter', -apple-system, sans-serif;
     --font-display: 'Inter Tight', -apple-system, sans-serif;
     --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
-    --z-sticky: 100; --z-modal: 600; --z-toast: 900;
+
+    --dur-fast: 0.18s;
+    --dur-base: 0.3s;
+    --dur-slow: 0.7s;
+
+    --z-sticky: 100; --z-dropdown: 200; --z-modal: 600; --z-toast: 900;
+    --danger: #FF5A5F; --danger-soft: rgba(255, 90, 95, 0.10); --danger-line: rgba(255, 90, 95, 0.28);
+    --content-w: 1200px; --header-h: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,6 +65,7 @@
         --surface-hover: #1C1C1E;
         --surface-sunken: #1C1C1E;
         --surface-input: #1C1C1E;
+        --surface-glass: rgba(0, 0, 0, 0.80);
 
         --ink: #F5F5F7;
         --ink-muted: #86868B;
@@ -54,12 +76,16 @@
         --accent-hover: #409CFF;
         --accent-soft: rgba(10, 132, 255, 0.15);
         --accent-line: rgba(10, 132, 255, 0.3);
+        --accent-glow: rgba(10, 132, 255, 0.24);
         --spotlight-color: rgba(255, 255, 255, 0.08);
 
         --line: rgba(255, 255, 255, 0.08);
         --line-strong: rgba(255, 255, 255, 0.15);
         --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
         --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 32px 72px -20px rgba(0, 0, 0, 0.8);
+        --danger: #FF6961; --danger-soft: rgba(255, 105, 97, 0.16);
+        --danger-line: rgba(255, 105, 97, 0.36);
     }
 }
 
@@ -83,7 +109,7 @@ body {
     position: absolute !important; width: 1px !important; height: 1px !important;
     padding: 0 !important; margin: -1px !important; overflow: hidden !important;
     clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important;
-    border: 0 !important; display: none !important;
+    border: 0 !important;
 }
 
 h1, h2, h3, .room-name, .calendar-month-label {

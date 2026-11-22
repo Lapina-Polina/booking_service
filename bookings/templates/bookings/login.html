@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="auth-wrapper">
-    <div class="card auth-card">
+    <div class="auth-card">
 
         <h2 class="auth-title auth-title--center no-dot">Вход в систему</h2>
         <p class="auth-sub auth-sub--center">Управляйте пространством и временем</p>
@@ -21,39 +21,45 @@
         <form method="post" novalidate>
             {% csrf_token %}
 
-            <!-- ПОЛЕ: ИМЯ ПОЛЬЗОВАТЕЛЯ -->
-            <div class="form-group auth-field">
+            <div class="auth-field">
                 <label for="id_username">Имя пользователя</label>
                 <div class="input-with-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <input type="text" name="username" id="id_username" class="input-field" required autofocus autocomplete="username">
+                    <input type="text" name="username" id="id_username"
+                           class="input-field" required autofocus
+                           autocomplete="username" aria-required="true">
                 </div>
+                {% if form.username.errors %}
+                    <span class="field-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
             </div>
 
-            <!-- ПОЛЕ: ПАРОЛЬ + ССЫЛКА «ЗАБЫЛИ ПАРОЛЬ?» -->
-            <div class="form-group auth-field--last">
-                <div class="auth-label-row">
-                    <label for="id_password">Пароль</label>
-                    <a href="{% url 'password_reset' %}" class="auth-link auth-link--sm">Забыли пароль?</a>
-                </div>
+            <div class="auth-field auth-field--last">
+                <label for="id_password">Пароль</label>
                 <div class="input-with-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
-                    <input type="password" name="password" id="id_password" class="input-field" required autocomplete="current-password">
+                    <input type="password" name="password" id="id_password"
+                           class="input-field input-field--with-action" required
+                           autocomplete="current-password" aria-required="true">
 
                     <button type="button" class="toggle-password" data-target="id_password"
                             aria-label="Показать пароль" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
                     </button>
                 </div>
+                {% if form.password.errors %}
+                    <span class="field-error">{{ form.password.errors.0 }}</span>
+                {% endif %}
+                <a href="{% url 'password_reset' %}" class="auth-forgot">Забыли пароль?</a>
             </div>
 
             <button type="submit" class="btn btn--block">Войти</button>

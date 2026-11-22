@@ -28,3 +28,6 @@
 
 /* 9. Мобильная адаптация — всегда последней */
 @import url('modules/mobile.css');
+
+/* 10. Премиальный слой — всегда последним */
+@import url('modules/premium.css');

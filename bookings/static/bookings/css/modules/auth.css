@@ -6,25 +6,183 @@
 /* Заголовок без акцентной точки (h2::before из base.css) */
 .no-dot::before { display: none; }
 
-/* ---------- Auth-страницы ---------- */
-.auth-title { font-size: 28px; line-height: 1.2; margin-bottom: 8px; text-align: left; }
-.auth-title--center { text-align: center; }
-.auth-sub { color: var(--ink-muted); font-size: 15px; line-height: 1.5; margin-bottom: 32px; text-align: left; }
-.auth-sub--center { text-align: center; }
-.auth-card .form-errors-box { margin-bottom: 24px; }
-.auth-field { margin-bottom: 20px; }
-.auth-field--last { margin-bottom: 28px; }
-.auth-label-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
-.auth-label-row label { margin: 0; }
-.auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-muted); }
-.auth-link--sm { font-size: 12px; }
-.btn--block { width: 100%; }
+/* ---------- Каркас auth-страниц ---------- */
+.auth-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - var(--header-h, 64px) - 72px);
+    padding: 56px 20px;
+    isolation: isolate;
+}
 
-/* Поле с кнопкой-действием справа (глаз, очистка) */
+/* Мягкое свечение под карточкой — «дорогой» фон вместо пустоты */
+.auth-wrapper::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 38%;
+    width: min(760px, 90vw);
+    height: 420px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--accent-soft), transparent 72%);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 0;
+    padding: 40px 36px 32px;
+    background: linear-gradient(180deg, var(--surface-solid), var(--surface-sunken));
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 24px 60px -24px rgba(0, 0, 0, 0.55),
+        0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Заголовки и подписи ---------- */
+.auth-title {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    margin-bottom: 8px;
+    text-align: left;
+}
+.auth-title--center { justify-content: center; text-align: center; }
+
+.auth-sub {
+    color: var(--ink-muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin-bottom: 28px;
+    text-align: left;
+}
+.auth-sub--center { text-align: center; }
+
+/* ---------- Поля ---------- */
+.auth-field { margin-bottom: 18px; }
+.auth-field--last { margin-bottom: 24px; }
+
+.auth-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+}
+
+.auth-card .input-field {
+    height: 48px;
+    background: var(--surface-input);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    font-size: 15px;
+    transition: border-color 0.18s var(--ease-premium),
+                box-shadow 0.18s var(--ease-premium),
+                background-color 0.18s var(--ease-premium);
+}
+.auth-card .input-field:hover { border-color: var(--ink-subtle); }
+.auth-card .input-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    outline: none;
+}
+
+/* Поле с иконкой слева */
+.auth-card .input-with-icon .input-field { padding-left: 44px; }
+.auth-card .input-with-icon > svg {
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-subtle);
+    transition: color 0.18s var(--ease-premium);
+}
+.auth-card .input-with-icon:focus-within > svg { color: var(--accent); }
+
+/* Поле с кнопкой-действием справа (глаз) */
 .input-with-icon .input-field--with-action { padding-right: 48px; }
 
-/* Подсказка с левой акцентной полоской */
-.auth-hint { border-left: 3px solid var(--accent-line); padding-left: 16px; margin-bottom: 32px; }
+/* ---------- Кнопки ---------- */
+.btn--block { width: 100%; }
+
+.auth-card .btn--block {
+    height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 8px 20px -8px var(--accent-glow);
+}
+.auth-card .btn--block:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.26) inset,
+        0 12px 26px -10px var(--accent-glow);
+}
+
+/* ---------- Ссылки ---------- */
+.auth-link { color: var(--accent); text-decoration: none; font-weight: 500; }
+.auth-link:hover { color: var(--accent-hover); text-decoration: underline; }
+.auth-link--sm { font-size: 13px; }
+
+/* «Забыли пароль?» — под полем, справа */
+.auth-forgot {
+    display: block;
+    margin-top: 8px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+}
+.auth-forgot:hover { color: var(--accent-hover); text-decoration: underline; }
+
+/* ---------- Низ карточки ---------- */
+.auth-footer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+/* ---------- Ошибки: компактная плашка с акцентной полосой ---------- */
+.auth-card .form-errors-box,
+.form-errors-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 12px 14px 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-line);
+    border-left: 3px solid var(--danger);
+    border-radius: 10px;
+}
+
+/* ---------- Подсказка с левой акцентной полосой ---------- */
+.auth-hint {
+    border-left: 3px solid var(--accent-line);
+    padding-left: 16px;
+    margin-bottom: 32px;
+}
 .auth-hint__title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
 .auth-hint__text { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
 
@@ -33,14 +191,33 @@
 .form-hidden { display: none; }
 
 /* ---------- Кнопка «показать пароль» ---------- */
-.toggle-password { position: absolute; }
-.toggle-password svg { transition: opacity var(--dur-fast) var(--ease-premium); }
-.toggle-password.is-visible svg { opacity: 0.4; }
-.toggle-password.is-visible::after {
+.auth-card .toggle-password {
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--ink-subtle);
+    transition: background-color 0.18s var(--ease-premium), color 0.18s var(--ease-premium);
+}
+.auth-card .toggle-password:hover { background: var(--surface-hover); color: var(--ink); }
+/* Убираем квадратную рамку фокуса — фокус уже показывает само поле */
+.auth-card .toggle-password:focus,
+.auth-card .toggle-password:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.auth-card .toggle-password svg {
+    width: 18px;
+    height: 18px;
+    transition: opacity 0.18s var(--ease-premium);
+}
+.auth-card .toggle-password.is-visible svg { opacity: 0.45; }
+.auth-card .toggle-password.is-visible::after {
     content: '';
     position: absolute;
-    left: 8px;
-    right: 8px;
+    left: 10px;
+    right: 10px;
     top: 50%;
     height: 1.5px;
     border-radius: 2px;
@@ -50,8 +227,15 @@
 }
 
 /* Safari/Edge рисуют свою иконку пароля поверх нашей — убираем */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-strong-password-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button,
 input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear { display: none; }
+input[type="password"]::-ms-clear {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 
 /* ---------- Страницы ошибок ---------- */
 .error-page {
@@ -88,7 +272,13 @@ input[type="password"]::-ms-clear { display: none; }
 .error-page .btn { padding: 0 32px; font-size: 15px; }
 
 @media (max-width: 480px) {
-    .auth-title { font-size: 24px; }
+    .auth-wrapper { padding: 32px 16px; }
+    .auth-card { padding: 32px 22px 24px; border-radius: 18px; }
+    .auth-title { font-size: 23px; }
     .error-page__title { font-size: 22px; }
     .error-page__text { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-card .btn--block:hover { transform: none; }
 }
