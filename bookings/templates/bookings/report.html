@@ -3,10 +3,10 @@
 {% block title %}Аналитика | CORE{% endblock %}
 
 {% block content %}
-<div class="report-header">
+<div class="report-header" style="margin-bottom:24px !important;">
     <div class="report-header__main">
-        <h1 class="report-title">Статистика использования</h1>
-        <p class="report-sub">Отчёт по загрузке переговорных комнат.</p>
+        <h1 class="page-head">Статистика использования</h1>
+        <p class="page-head__sub">Отчёт по загрузке переговорных комнат.</p>
     </div>
 
     {% if user.is_staff %}
@@ -16,7 +16,7 @@
     {% endif %}
 </div>
 
-<div class="card card--flush">
+<div class="card card--flush" style="margin-top:0 !important;">
     <table class="report-table">
         <caption class="visually-hidden">Использование переговорных комнат</caption>
         <thead>
