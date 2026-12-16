@@ -6,6 +6,7 @@ Django settings for config project.
 API и настройки почты. Готов к работе как в режиме разработки, так и в Production.
 """
 
+import warnings
 from django.core.exceptions import ImproperlyConfigured
 import os
 from pathlib import Path
@@ -66,8 +67,6 @@ ALLOWED_HOSTS = [
 USE_HTTPS = env_bool('DJANGO_USE_HTTPS')
 
 if not DEBUG and len(SECRET_KEY) < 50:
-    import warnings
-
     warnings.warn('DJANGO_SECRET_KEY короче 50 символов — сгенерируй новый.', RuntimeWarning)
 
 # ===========================================================================
