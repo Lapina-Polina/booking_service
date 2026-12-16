@@ -6,6 +6,7 @@ Django settings for config project.
 API и настройки почты. Готов к работе как в режиме разработки, так и в Production.
 """
 
+from django.core.exceptions import ImproperlyConfigured
 import os
 from pathlib import Path
 from datetime import timedelta

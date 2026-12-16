@@ -285,7 +285,7 @@ Email отправляется только после `transaction.on_commit`. 
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/Lapina-Polina/core-booking.git && cd core-booking
+git clone https://github.com/Lapina-Polina/booking_service.git && cd core-booking
 cp .env.example .env
 docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
@@ -309,7 +309,7 @@ docker compose exec web python manage.py loaddata rooms.json
 ### 1. Клонирование и настройка
 
 ```bash
-git clone https://github.com/Lapina-Polina/core-booking.git
+git clone https://github.com/Lapina-Polina/booking_service.git
 cd core-booking
 cp .env.example .env
 ```
