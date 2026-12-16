@@ -68,9 +68,6 @@ def create_booking(user, room, start_time, end_time, title=None):
 def update_booking(booking, user=None, room=None, start_time=None,
                    end_time=None, title=None):
     """Обновляет бронь. None = «не менять», "" для title = очистить."""
-    if booking.status == Booking.STATUS_CANCELLED:
-        raise ValidationError('Нельзя изменить отменённое бронирование.')
-
     target_room = room if room is not None else booking.room
     # блокируем и старую, и новую комнату: при переносе затрагиваются обе
     _lock(
@@ -78,6 +75,12 @@ def update_booking(booking, user=None, room=None, start_time=None,
         booking.room_id,
         target_room.pk,
     )
+
+    # Перечитываем строку под блокировкой: объект мог устареть
+    # (бронь отменили в другой вкладке) — иначе save() вернёт её в active.
+    booking = Booking.objects.select_for_update().get(pk=booking.pk)
+    if booking.status == Booking.STATUS_CANCELLED:
+        raise ValidationError('Нельзя изменить отменённое бронирование.')
 
     if room is not None:
         booking.room = room

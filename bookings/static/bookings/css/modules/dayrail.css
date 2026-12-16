@@ -1,0 +1,300 @@
+/* ================================================================
+   CORE — «СЕГОДНЯ»: расписание дня
+   ================================================================ */
+
+.dayrail {
+    /* 15 слотов = 8:00–23:00. Совпадает с RAIL_START_HOUR /
+       RAIL_END_HOUR в selectors/dayrail_selectors.py. */
+    --rail-cols: 15;
+    --rail-label-w: clamp(84px, 13vw, 132px);
+
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-solid);
+    box-shadow: var(--shadow-md), var(--highlight-top);
+}
+
+/* ---------------- шапка блока ---------------- */
+.dayrail__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: 1px solid var(--line);
+}
+
+.dayrail__label {
+    display: block;
+    margin-bottom: var(--s-1);
+}
+
+.dayrail__status {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.dayrail__note {
+    margin: var(--s-1) 0 0;
+    max-width: 52ch;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--ink-subtle);
+}
+
+.dayrail__note b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* ---------------- пилюля статуса ---------------- */
+.dayrail__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 26px;
+    padding: 0 var(--s-3);
+    border-radius: var(--r-pill);
+    background: var(--surface-hover);
+    color: var(--ink-muted);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.dayrail__dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dayrail__pill.is-free {
+    background: var(--surface-hover);
+    color: var(--ink-muted);
+}
+
+.dayrail__pill.is-busy {
+    background: var(--danger-soft);
+    box-shadow: inset 0 0 0 1px var(--danger-line);
+    color: var(--danger);
+}
+
+.dayrail__pill.is-part {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+    color: #9DC0FF;
+}
+.dayrail__pill.is-part .dayrail__dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------------- шкала часов ---------------- */
+.dayrail__scale {
+    display: grid;
+    grid-template-columns: var(--rail-label-w) minmax(0, 1fr);
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+}
+
+.dayrail__ticks {
+    display: grid;
+    grid-template-columns: repeat(var(--rail-cols, 15), minmax(0, 1fr));
+    gap: 2px;
+    font-family: var(--font-display);
+    font-size: var(--t-2xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Шкала работает в двух режимах и переключается сама через :has() —
+   по числу меток, которые отдал шаблон.
+
+   15 меток (по одной на каждый час 8…22) — каждая встаёт в свою
+   колонку авто-раскладкой, по центру.
+   6 меток (через три часа: 8, 11, 14, 17, 20, 23) — номер колонки
+   задан вручную. Без этого авто-раскладка кладёт их подряд по
+   первым шести колонкам, и шкала врёт на три часа: «11» висит над
+   10:00 вместо 11:00. */
+.dayrail__ticks > span {
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.dayrail__ticks:has(> span:nth-child(7)) > span { grid-column: auto; }
+
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(1) { grid-column: 1; text-align: left; }
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(2) { grid-column: 4; }
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(3) { grid-column: 7; }
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(4) { grid-column: 10; }
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(5) { grid-column: 13; }
+.dayrail__ticks:not(:has(> span:nth-child(7))) > span:nth-child(6) { grid-column: 15; text-align: right; }
+
+/* ---------------- строки комнат ---------------- */
+.dayrail__row {
+    display: grid;
+    grid-template-columns: var(--rail-label-w) minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: center;
+    padding: var(--s-1) 0;
+    border-radius: var(--r-xs);
+    transition: background-color var(--dur-fast) var(--ease-premium);
+}
+
+.dayrail__row + .dayrail__row { margin-top: var(--s-1); }
+
+.rail-row__name {
+    overflow: hidden;
+    font-size: var(--t-sm);
+    color: var(--ink-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-premium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dayrail__row:hover { background: var(--surface-sheen); }
+    .dayrail__row:hover .rail-row__name { color: var(--ink); }
+}
+
+/* ---------------- дорожка часов ---------------- */
+.rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--rail-cols, 15), minmax(0, 1fr));
+    gap: 2px;
+    height: 26px;
+}
+
+.rail__cell {
+    border-radius: var(--r-xs);
+    background: var(--surface-hover);
+}
+
+.rail__cell.is-busy { background: var(--ink-faint); }
+.rail__cell.is-mine { background: var(--accent-line); }
+
+/* ---------------- линия «сейчас» ----------------
+   --now приходит БЕЗРАЗМЕРНЫМ числом 0–100 (процент суток
+   внутри рабочего окна).
+
+   Линия рисуется в каждой строке отдельно — так она и была
+   изначально. Сплошная вертикаль через все строки не нужна:
+   читается как чужая бронь, а не как «сейчас».
+   opacity = --now * 100: если шаблон не передал значение (или
+   передал 0 — время вне рабочих часов), линии нет вовсе, иначе
+   она висит у левого края и выглядит артефактом. */
+.rail-now {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: clamp(0%, calc(var(--now, 0) * 1%), 100%);
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    opacity: calc(var(--now, 0) * 100);
+    pointer-events: none;
+}
+
+/* ---------------- подвал блока ---------------- */
+.dayrail__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    font-size: var(--t-xs);
+    color: var(--ink-subtle);
+}
+
+.legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.legend__swatch {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--surface-hover);
+}
+
+.legend__swatch--busy { background: var(--ink-faint); }
+.legend__swatch--mine { background: var(--accent-line); }
+
+/* ---------------- возврат к списку ---------------- */
+.dayrail__back {
+    font-size: var(--t-sm);
+    color: var(--ink-subtle);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    transition: color var(--dur-fast) var(--ease-premium),
+                border-color var(--dur-fast) var(--ease-premium);
+}
+.dayrail__back:hover {
+    color: var(--ink);
+    border-color: var(--ink-faint);
+}
+
+/* ================================================================
+   АДАПТИВ
+   ================================================================ */
+@media (max-width: 768px) {
+    .dayrail {
+        --rail-label-w: 72px;
+        padding: var(--s-5) var(--s-4);
+    }
+
+    .dayrail__row,
+    .dayrail__scale { gap: var(--s-3); }
+
+    .rail { height: 22px; }
+    .rail-row__name { font-size: var(--t-xs); }
+
+    /* 15 меток на узком экране не читаются: показываем каждую
+       третью — 8, 11, 14, 17, 20, 23. visibility, а не display:
+       иначе сетка пересобирается и метки съезжают с колонок. */
+    .dayrail__ticks > span {
+        font-size: 9px;
+        letter-spacing: 0;
+        text-align: center;
+    }
+    .dayrail__ticks:has(> span:nth-child(7)) > span:nth-child(3n+2),
+    .dayrail__ticks:has(> span:nth-child(7)) > span:nth-child(3n+3) {
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 480px) {
+    .dayrail { --rail-label-w: 64px; padding: var(--s-4) var(--s-3); }
+    .dayrail__note { font-size: var(--t-xs); }
+    .dayrail__foot .btn { width: 100%; }
+    .rail { height: 18px; }
+    .dayrail__ticks { font-size: var(--t-2xs); }
+}

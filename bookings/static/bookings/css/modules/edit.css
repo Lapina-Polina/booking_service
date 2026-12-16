@@ -1,59 +1,91 @@
-.edit-card { max-width: 800px; margin: 40px auto; padding: 32px; }
-.edit-card h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 8px; letter-spacing: -0.02em; }
-.edit-sub { color: var(--ink-muted); font-size: 15px; margin: 0 0 24px; }
+/* ================================================================
+   CORE — РЕДАКТИРОВАНИЕ БРОНИ
+   ----------------------------------------------------------------
+   Страница повторяет форму брони с главной: те же .booking__grid,
+   .booking__col, .room-pick, пикеры дат и времени. Своих правил
+   почти нет — заголовок, подзаголовок и ряд кнопок.
+   Ни одного нового цвета, радиуса или размера шрифта.
+   ================================================================ */
 
-.edit-errors {
-    margin-bottom: 24px; padding: 16px;
-    background: rgba(255, 90, 95, 0.08); color: var(--danger);
-    border: 1px solid rgba(255, 90, 95, 0.3);
-    border-radius: var(--r-md); font-size: 14px; line-height: 1.5;
+.edit-page {
+    display: block;
 }
 
-/* Контейнер кнопок формы редактирования */
-.edit-card .edit-actions {
+/* Заголовок того же масштаба, что .booking__title на главной,
+   но с плотным отступом до подзаголовка */
+.edit-page .booking__title {
+    margin: 0 0 var(--s-2);
+}
+
+.edit-sub {
+    margin: 0 0 clamp(28px, 3.4vw, 44px);
+    font-size: var(--t-md);
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+/* ================================================================
+   РЯД КНОПОК
+   «Сохранить» — та же синяя кнопка, что на главной.
+   «Отмена» — текст без рамки и заливки, белеет при наведении
+   (как .btn-outline в шапке и на лендинге).
+   ================================================================ */
+.edit-actions {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 16px;
-    margin-top: 8px;
-    min-height: 48px;
+    gap: var(--s-4);
+    margin-top: clamp(28px, 3.4vw, 44px);
 }
 
-/* Обе кнопки одной высоты */
-.edit-card .edit-actions > .btn,
-.edit-card .edit-actions > .btn-reset-filters {
-    flex: 1 1 0;
-    height: 48px;
+.booking-form .edit-actions .btn-submit {
+    flex: 1 1 auto;
+    width: auto;
     margin: 0;
-    padding: 0 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    font-size: 15px;
-    border-radius: var(--r-pill);
-    box-sizing: border-box;
-    text-decoration: none;
-    transform: none;
 }
 
-/* «Отмена» — призрачная кнопка */
-.edit-card .edit-actions > .btn-reset-filters {
+.booking-form .edit-actions .btn-outline {
+    flex: 0 0 auto;
+    height: 56px;
+    padding: 0 var(--s-6);
+    border: 0;
     background: transparent;
-    background-image: none;
-    border: none;
     box-shadow: none;
     color: var(--ink-muted);
+    font-size: var(--t-md);
     font-weight: 500;
-    transition: color 0.2s var(--ease-premium);
+    white-space: nowrap;
 }
-.edit-card .edit-actions > .btn-reset-filters:hover,
-.edit-card .edit-actions > .btn-reset-filters:focus-visible,
-.edit-card .edit-actions > .btn-reset-filters:active {
+
+.booking-form .edit-actions .btn-outline:hover,
+.booking-form .edit-actions .btn-outline:focus-visible {
     background: transparent;
-    background-image: none;
-    border: none;
-    box-shadow: none;
+    border: 0;
     color: var(--ink);
-    transform: none;
+}
+
+@media (max-width: 560px) {
+    .edit-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s-2);
+    }
+
+    .booking-form .edit-actions .btn-outline {
+        width: 100%;
+    }
+}
+
+/* ================================================================
+   ВЫРАВНИВАНИЕ КОЛОНОК
+   Свободное место уходит ПЕРЕД заголовком времени, а не между
+   заголовком и колёсами: иначе в правой колонке появляется дыра,
+   когда слева комнат больше, чем высоты даты и времени.
+   ================================================================ */
+.edit-page .booking__col > .time-picker-row:last-child {
+    margin-top: 0;
+}
+
+.edit-page .booking__col > .booking__h--time {
+    margin-top: auto;
+    padding-top: clamp(8px, 1vw, 16px);
 }

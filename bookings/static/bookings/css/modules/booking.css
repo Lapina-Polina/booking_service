@@ -1,368 +1,1457 @@
-/* 01. ДАТЫ (Горизонтально) */
-.calendar-grid, #date-picker {
-    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
-    gap: 10px; width: 100%; padding: 4px 2px 18px; overflow-x: auto !important;
-    scrollbar-width: none; scroll-snap-type: x proximity;
-}
-.calendar-grid::-webkit-scrollbar, #date-picker::-webkit-scrollbar { display: none; }
-.custom-date-btn, #date-picker > button {
-    flex: 0 0 auto !important; min-width: 74px !important; height: 58px !important;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    padding: 0; background: var(--surface-solid); border: 1px solid var(--line);
-    border-radius: var(--r-md); box-shadow: var(--shadow-sm); cursor: pointer; scroll-snap-align: start;
-    transition: all var(--dur-base) var(--ease-premium);
-}
-.custom-date-btn:hover, #date-picker > button:hover { background: var(--surface-hover); border-color: var(--line-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.custom-date-btn:active, #date-picker > button:active { transform: translateY(0) scale(0.98); }
-.custom-date-btn small, #date-picker > button small { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
-.custom-date-btn b, #date-picker > button b { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-.custom-date-btn.active, #date-picker > button.active { background: var(--ink); border-color: var(--ink); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.custom-date-btn.active small, .custom-date-btn.active b, #date-picker > button.active small, #date-picker > button.active b { color: var(--bg-base); }
-
-/* 02. ВРЕМЯ */
-.time-picker-row { display: flex; gap: 32px; width: 100%; margin-bottom: 32px; }
-.time-picker-col { flex: 1 1 0; min-width: 0; }
-.time-picker-col label { display: block; margin-bottom: 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
-#start-picker, #end-picker { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; height: 264px; padding: 60px 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%); }
-#start-picker::-webkit-scrollbar, #end-picker::-webkit-scrollbar { display: none; }
-#start-picker button, #end-picker button { flex: 0 0 48px; height: 48px; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: transparent; border: 1px solid transparent; color: var(--ink-muted); font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; scroll-snap-align: center; transition: all var(--dur-fast) var(--ease-premium); }
-#start-picker button:hover:not(.active):not(.disabled-slot), #end-picker button:hover:not(.active):not(.disabled-slot) { background: var(--surface-hover); color: var(--ink); }
-#start-picker button.active, #end-picker button.active { background: var(--surface-solid); border-color: var(--line-strong); color: var(--ink); font-weight: 600; font-size: 17px; box-shadow: var(--shadow-sm); }
-#start-picker button.disabled-slot, #end-picker button.disabled-slot { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; }
-
-/* 03. ТАБЛИЦА */
-.card table { width: 100%; table-layout: auto; border-collapse: collapse; }
-.card th { padding: 14px 12px; text-align: left; white-space: nowrap; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
-.card td { padding: 18px 12px; font-size: 14px; vertical-align: middle; border-bottom: 1px solid var(--line); }
-.card tbody tr { transition: background var(--dur-fast) var(--ease-premium); }
-.card tbody tr:hover td { background: var(--surface-hover); }
-.card tbody tr:last-child td { border-bottom: none; }
-.actions-wrapper { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.action-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-sm); color: var(--ink-muted); cursor: pointer; transition: all var(--dur-fast) var(--ease-premium); }
-.action-icon-btn:hover { background: var(--surface-hover); border-color: var(--ink-subtle); color: var(--ink); }
-.action-icon-btn.danger { color: var(--danger); border-color: var(--danger-line); }
-.action-icon-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
-
-/* 04. ПРАВИЛА */
-.rules-section { margin-bottom: 56px; }
-.rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.rule-card { display: flex; flex-direction: column; height: 100%; padding: 32px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: all var(--dur-base) var(--ease-premium); }
-.rule-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
-.rule-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 20px; background: var(--surface-hover); border-radius: var(--r-md); color: var(--ink); }
-.rule-card h3 { margin-bottom: 10px; font-size: 18px; font-weight: 600; color: var(--ink); }
-.rule-card p { font-size: 14.5px; line-height: 1.55; color: var(--ink-muted); }
-@media (max-width: 768px) { .rules-grid { grid-template-columns: 1fr; } }
-
-/* 05. КАЛЕНДАРЬ */
-.calendar-page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 48px clamp(20px, 4vw, 40px); min-height: calc(100dvh - 68px - 200px); }
-.calendar-page h1 { margin-bottom: 8px; font-size: clamp(32px, 4vw, 42px); letter-spacing: -0.035em; }
-.calendar-top-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
-.calendar-nav-wrapper { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow-sm); }
-.calendar-arrow-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: transparent; border: none; border-radius: 50%; color: var(--ink); font-size: 18px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background var(--dur-fast) var(--ease-premium); }
-.calendar-arrow-btn:hover { background: var(--surface-hover); }
-.calendar-month-label { min-width: 120px; text-align: center; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); }
-.calendar-today-btn { margin-left: 8px; padding: 6px 14px; background: var(--surface-hover); border-radius: var(--r-pill); font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: none; transition: background var(--dur-fast) var(--ease-premium); }
-.calendar-today-btn:hover { background: var(--line-strong); }
-.month-calendar { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
-.calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
-.calendar-weekdays > div { padding: 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
-.calendar-week { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--line); }
-.calendar-week:last-child { border-bottom: none; }
-.calendar-cell { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 116px; padding: 10px; overflow: hidden; color: var(--ink); border-right: 1px solid var(--line); cursor: pointer; transition: background var(--dur-fast) var(--ease-premium); }
-.calendar-cell:last-child { border-right: none; }
-.calendar-cell:hover { background: var(--surface-hover); }
-.day-number { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 50%; }
-.calendar-cell.is-today .day-number { background: var(--ink); color: var(--bg-base); }
-.booking-chip { display: block; width: 100%; padding: 5px 8px; background: var(--surface-hover); border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.booking-chip.mine { background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); font-weight: 600; }
-
-/* 06. ПУСТОЕ РАСПИСАНИЕ И НАВИГАЦИЯ */
-.empty-row { background: transparent; border: none; }
-.empty-row td { width: 100%; padding: 60px 20px; background: transparent; border: none; text-align: center; }
-.premium-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 500px; margin: 0 auto; text-align: center; }
-.premium-empty-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 24px; background: var(--surface-hover); border-radius: 50%; color: var(--ink); }
-.premium-empty-icon svg { width: 28px; height: 28px; stroke: currentColor; }
-.premium-empty-state h3 { margin-bottom: 12px; font-size: 22px; font-weight: 600; color: var(--ink); }
-.premium-empty-state p { margin-bottom: 32px; font-size: 15px; line-height: 1.55; color: var(--ink-muted); }
-
-/* Навигация расписания */
-.schedule-nav-wrapper {
-    display: inline-flex; align-items: center;
-    background: var(--surface-solid); border: 1px solid var(--line-strong);
-    border-radius: var(--r-pill); padding: 4px; gap: 4px; box-shadow: var(--shadow-sm);
-}
-.schedule-nav-btn, .schedule-today-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 32px; border-radius: var(--r-pill); text-decoration: none;
-    transition: all var(--dur-fast) var(--ease-premium);
-}
-.schedule-nav-btn { width: 32px; color: var(--ink-muted); font-size: 16px; }
-.schedule-nav-btn:hover:not(.is-disabled) { background: var(--surface-hover); color: var(--ink); }
-.schedule-today-btn { padding: 0 16px; font-size: 13px; font-weight: 500; color: var(--ink); }
-.schedule-today-btn:hover:not(.is-disabled) { background: var(--surface-hover); }
-.schedule-nav-btn.is-disabled, .schedule-today-btn.is-disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
-
-/* 07. МОДАЛКА */
-.modal-overlay { position: fixed; inset: 0; display: flex; opacity: 0; visibility: hidden; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); z-index: var(--z-modal); transition: opacity var(--dur-base) var(--ease-premium), visibility var(--dur-base); }
-.modal-overlay.is-open { opacity: 1; visibility: visible; }
-.modal-content { position: relative; width: 100%; max-width: 480px; padding: 40px 32px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); animation: modalPop var(--dur-base) var(--ease-premium) both; }
-@keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-.modal-close { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--surface-hover); border: none; border-radius: 50%; color: var(--ink-muted); font-size: 14px; cursor: pointer; transition: all var(--dur-fast) var(--ease-premium); }
-.modal-close:hover { background: var(--line-strong); color: var(--ink); }
-#modal-date { margin-bottom: 24px; padding-bottom: 16px; font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); border-bottom: 1px solid var(--line); }
-.modal-booking-item { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 20px; background: var(--surface-hover); border: 1px solid var(--line); border-radius: var(--r-md); }
-.modal-booking-time { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--accent); }
-.modal-booking-room { font-size: 18px; font-weight: 600; color: var(--ink); }
-.modal-booking-title { font-size: 15px; color: var(--ink-muted); }
-.modal-booking-user { margin-top: 8px; font-size: 13px; color: var(--ink-subtle); }
-.modal-booking-mine { margin-left: 4px; font-weight: 500; color: var(--accent); }
-
 /* ================================================================
-   08. ОТМЕНА БРОНИ, ЗАГРУЗКА И МОДАЛКА НА <dialog>
+   CORE — БРОНИРОВАНИЕ
+   Даты, колёса времени, календарь месяца, модалки, сегменты,
+   панель бронирования.
    ================================================================ */
 
-/* Форма отмены в ячейке таблицы */
-.cancel-form { margin: 0; display: flex; }
+/* ================================================================
+   01. ДАТЫ — лента
+   ================================================================ */
+.calendar-grid,
+#date-picker {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 6px;
+    scrollbar-width: none;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    mask-image: linear-gradient(90deg, #000 0, #000 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 95%, transparent 100%);
+}
+.calendar-grid::-webkit-scrollbar,
+#date-picker::-webkit-scrollbar { display: none; }
 
-/* Анимация удаления строки (классы ставит schedule.js) */
+.custom-date-btn,
+#date-picker > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    flex: 0 0 auto;
+    min-width: 66px;
+    min-height: 58px;
+    padding: var(--s-1) 0;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: border-color var(--dur-fast) var(--ease-premium),
+                background-color var(--dur-fast) var(--ease-premium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .custom-date-btn:hover,
+    #date-picker > button:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: transparent;
+    }
+}
+
+.custom-date-btn small,
+#date-picker > button small {
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+}
+.custom-date-btn b,
+#date-picker > button b {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* активная дата — единственный залитый элемент в ленте */
+.custom-date-btn.active,
+#date-picker > button.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    border-radius: var(--r-md);
+}
+.custom-date-btn.active small,
+.custom-date-btn.active b,
+#date-picker > button.active small,
+#date-picker > button.active b { color: var(--bg-base); }
+
+/* ================================================================
+   02. ВРЕМЯ — колёса
+   ================================================================ */
+.time-picker-row {
+    display: flex;
+    gap: var(--s-4);
+    width: 100%;
+    margin-bottom: var(--s-6);
+}
+.time-picker-col {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--s-4) var(--s-4) var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-sunken);
+    overflow: hidden;
+}
+
+.time-picker-col::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150%;
+    height: 76px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.055), transparent);
+    pointer-events: none;
+}
+
+.time-picker-col label {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-bottom: var(--s-2);
+    text-align: center;
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+}
+
+/* Высота и padding связаны: слот 44 + gap 6 → 3 слота = 144,
+   padding = (224 − 144) / 2 = 40. Менять только в паре. */
+#start-picker,
+#end-picker {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    height: 224px;
+    padding: 40px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+    scrollbar-width: none;
+    /* стопы маски = padding: гасим только пустые полосы, а не слоты */
+    mask-image: linear-gradient(to bottom,
+        transparent 0, #000 calc(40px + 22px),
+        #000 calc(100% - 40px - 22px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom,
+        transparent 0, #000 calc(40px + 22px),
+        #000 calc(100% - 40px - 22px), transparent 100%);
+}
+#start-picker::-webkit-scrollbar,
+#end-picker::-webkit-scrollbar { display: none; }
+
+#start-picker button,
+#end-picker button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--ink-subtle);
+    font-family: inherit;
+    font-size: var(--t-md);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    scroll-snap-align: center;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium),
+                border-color var(--dur-fast) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    #start-picker button:hover:not(.active):not(.disabled-slot),
+    #end-picker button:hover:not(.active):not(.disabled-slot) {
+        background: var(--surface-hover);
+        color: var(--ink);
+    }
+}
+
+#start-picker button.active,
+#end-picker button.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg-base);
+    border-radius: var(--r-pill);
+    font-size: var(--t-md);
+    font-weight: 600;
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.9);
+}
+
+#start-picker button.disabled-slot,
+#end-picker button.disabled-slot {
+    opacity: 0.28;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+/* ================================================================
+   03. ДЕЙСТВИЯ В СТРОКЕ
+   ================================================================ */
+.actions-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-2);
+}
+
+.action-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                border-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.action-icon-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--ink-faint);
+    color: var(--ink);
+}
+
+.action-icon-btn.danger { color: var(--ink-muted); }
+.action-icon-btn.danger:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+    color: var(--danger);
+}
+
+/* оптимистичное удаление строки */
 #bookings-table-body tr {
     transition: opacity var(--dur-base) var(--ease-premium),
                 transform var(--dur-base) var(--ease-premium);
 }
 #bookings-table-body tr.is-optimistic-removing { opacity: 0.45; }
-#bookings-table-body tr.is-removing { opacity: 0; transform: translateX(12px); }
+#bookings-table-body tr.is-removing {
+    opacity: 0;
+    transform: translateX(12px);
+    pointer-events: none;
+}
 
-/* Пока расписание грузится — не принимаем клики */
+/* ================================================================
+   04. ПРАВИЛА
+   ================================================================ */
+.rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+}
+
+.rule-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--s-7);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: transparent;
+    transition: border-color var(--dur-base) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    .rule-card:hover { border-color: var(--line-strong); }
+}
+
+.rule-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: var(--s-5);
+    border-radius: var(--r-md);
+    background: var(--surface-hover);
+    color: var(--ink);
+}
+
+.rule-card h3 {
+    margin-bottom: var(--s-2);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    color: var(--ink);
+}
+.rule-card p {
+    font-size: var(--t-md);
+    line-height: 1.65;
+    color: var(--ink-muted);
+}
+
+/* ================================================================
+   05. СТРАНИЦА КАЛЕНДАРЯ
+   ================================================================ */
+.calendar-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(32px, 4vw, 56px) var(--gutter) var(--s-11);
+    flex: 1 0 auto;
+}
+
+.calendar-page h1 {
+    margin-bottom: var(--s-2);
+    font-size: clamp(28px, 3.4vw, 38px);
+    letter-spacing: -0.03em;
+}
+
+.calendar-top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-5);
+    margin-bottom: var(--s-6);
+}
+
+/* ---------- навигация по месяцам ---------- */
+.calendar-nav-wrapper,
+.schedule-nav-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    padding: var(--s-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-solid);
+}
+
+.calendar-arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-premium);
+}
+.calendar-arrow-btn:hover { background: var(--surface-hover); }
+
+.calendar-month-label,
+.segmented-nav__label {
+    min-width: 118px;
+    padding: 0 var(--s-2);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--t-base);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.calendar-today-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 var(--s-4);
+    border: none;
+    border-radius: var(--r-sm);
+    background: transparent;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.calendar-today-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+/* ---------- сетка месяца ---------- */
+.month-calendar {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-solid);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-sunken);
+}
+.calendar-weekdays > div {
+    padding: var(--s-3) var(--s-1);
+    text-align: center;
+}
+.calendar-weekdays .weekend { color: var(--ink-faint); }
+
+.calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-bottom: 1px solid var(--line);
+}
+.calendar-week:last-child { border-bottom: none; }
+
+.calendar-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 0;
+    min-height: 108px;
+    padding: var(--s-2);
+    overflow: hidden;
+    border-right: 1px solid var(--line);
+    color: var(--ink);
+    transition: background-color var(--dur-fast) var(--ease-premium);
+}
+.calendar-cell:last-child { border-right: none; }
+@media (hover: hover) and (pointer: fine) {
+    .calendar-cell:hover { background: rgba(255, 255, 255, 0.025); }
+}
+.calendar-cell.out-month { opacity: 0.38; }
+.calendar-cell.is-clickable { cursor: pointer; }
+.calendar-cell.is-clickable:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-xs);
+    font-size: var(--t-xs);
+    font-weight: 600;
+}
+
+/* «сегодня» сильнее любого другого состояния дня:
+   раньше .is-weekend (ниже в файле) перебивал заливку и сегодняшний
+   день на субботу/воскресенье терял контраст. */
+.calendar-cell.is-weekend:not(.is-today) .day-number { color: var(--ink-subtle); }
+.calendar-cell.is-today .day-number {
+    background: var(--ink);
+    color: var(--bg-base);
+}
+
+/* ---------- брони в дне ---------- */
+.day-bookings {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.booking-chip {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-1);
+    width: 100%;
+    min-width: 0;
+    padding: 3px var(--s-2);
+    border-radius: var(--r-xs);
+    background: var(--surface-hover);
+    color: var(--ink-muted);
+    font-size: var(--t-2xs);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.booking-chip.mine {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.booking-chip.more {
+    justify-content: center;
+    border: 1px dashed var(--line-strong);
+    background: transparent;
+    color: var(--ink-muted);
+}
+
+.chip-time {
+    flex: 0 0 auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.chip-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 #schedule-content[aria-busy="true"] { pointer-events: none; }
 
-/* --- Модалка подтверждения на нативном <dialog> --- */
-.modal-dialog {
-    width: min(440px, calc(100vw - 32px));
-    padding: 0;
+/* ================================================================
+   06. ПУСТЫЕ СОСТОЯНИЯ
+   ================================================================ */
+.empty-row { background: transparent; border: none; }
+.empty-row td {
+    width: 100%;
+    padding: var(--s-11) var(--s-6);
+    border: none;
+    background: transparent;
+    text-align: center;
+}
+
+.premium-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 460px;
+    margin: 0 auto;
+    text-align: center;
+}
+.premium-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto var(--s-5);
+    border-radius: 50%;
+    background: var(--surface-hover);
+    color: var(--ink-muted);
+}
+.premium-empty-icon svg { width: 22px; height: 22px; stroke: currentColor; }
+.premium-empty-state h3 {
+    margin-bottom: var(--s-2);
+    font-size: var(--t-xl);
+    font-weight: 600;
+    color: var(--ink);
+}
+.premium-empty-state p {
+    margin-bottom: var(--s-6);
+    font-size: var(--t-md);
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+/* ================================================================
+   07. НАВИГАЦИЯ РАСПИСАНИЯ
+   ================================================================ */
+.schedule-nav-btn,
+.schedule-today-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border-radius: var(--r-sm);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.schedule-nav-btn {
+    width: 32px;
+    color: var(--ink-muted);
+    font-size: var(--t-base);
+}
+.schedule-nav-btn:hover:not(.is-disabled) {
+    background: var(--surface-hover);
+    color: var(--ink);
+}
+.schedule-today-btn {
+    padding: 0 var(--s-4);
+    color: var(--ink-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+}
+.schedule-today-btn:hover:not(.is-disabled) {
+    background: var(--surface-hover);
+    color: var(--ink);
+}
+.schedule-nav-btn.is-disabled,
+.schedule-today-btn.is-disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ================================================================
+   08. СЕГМЕНТНАЯ НАВИГАЦИЯ
+   ================================================================ */
+.segmented-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    padding: var(--s-1);
     border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: transparent;
+}
+
+.segmented-nav__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-sm);
+    color: var(--ink-subtle);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-premium);
+}
+.segmented-nav__btn:hover {
+    background: transparent;
+    color: var(--ink);
+}
+
+.segmented-nav__action {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 var(--s-4);
+    border-radius: var(--r-sm);
+    color: var(--ink-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-premium);
+}
+.segmented-nav__action:hover {
+    background: transparent;
+    color: var(--ink);
+}
+
+.segmented-nav__btn[aria-disabled="true"],
+.segmented-nav__action[aria-disabled="true"] {
+    opacity: 0.32;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+/* ================================================================
+   09. МОДАЛКИ
+   ================================================================ */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-6);
+    background: rgba(4, 4, 6, 0.74);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-base) var(--ease-premium),
+                visibility var(--dur-base);
+}
+.modal-overlay.is-open { opacity: 1; visibility: visible; }
+.modal-overlay.is-closing { opacity: 0; visibility: hidden; }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .modal-overlay {
+        backdrop-filter: blur(14px) saturate(130%);
+        -webkit-backdrop-filter: blur(14px) saturate(130%);
+    }
+}
+
+.modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100dvh - var(--s-12));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-7);
+    border: 1px solid var(--line-strong);
     border-radius: var(--r-xl);
+    background: var(--surface-modal);
+    box-shadow: var(--shadow-lg);
+    /* backwards: both запирал конечный кадр и закрытие не анимировалось */
+    animation: modalPop var(--dur-base) var(--ease-premium) backwards;
+    transition: opacity var(--dur-base) var(--ease-premium),
+                transform var(--dur-base) var(--ease-premium);
+    /* Системная полоса прокрутки убрана: светлый трек на тёмной
+       модалке читался как артефакт. Прокрутка колесом, тачем и
+       клавиатурой работает как раньше. */
+    scrollbar-width: none;      /* Firefox */
+    -ms-overflow-style: none;   /* старый Edge */
+}
+.modal-content::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;              /* Chrome, Safari, Edge */
+}
+.modal-overlay.is-closing .modal-content {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.97) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-close {
+    position: absolute;
+    top: var(--s-3);
+    right: var(--s-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: var(--r-sm);
+    background: var(--surface-hover);
+    color: var(--ink-muted);
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.modal-close:hover { background: var(--line-strong); color: var(--ink); }
+
+#modal-date {
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: var(--t-2xl);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+}
+
+.modal-booking-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    margin-bottom: var(--s-3);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     background: var(--surface-solid);
+}
+.modal-booking-time {
+    margin-bottom: 2px;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.modal-booking-room { font-size: var(--t-lg); font-weight: 600; color: var(--ink); }
+.modal-booking-title { font-size: var(--t-md); color: var(--ink-muted); }
+.modal-booking-user { margin-top: var(--s-1); font-size: var(--t-sm); color: var(--ink-subtle); }
+.modal-booking-mine { margin-left: var(--s-1); font-weight: 500; color: var(--accent); }
+
+/* ---------- <dialog> подтверждения ---------- */
+.modal-dialog {
+    width: min(440px, calc(100vw - var(--s-7)));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-xl);
+    background: var(--surface-modal);
     color: var(--ink);
     box-shadow: var(--shadow-lg);
     overflow: hidden;
 }
-.modal-dialog[open] { animation: modalPop var(--dur-base) var(--ease-premium) both; }
-.modal-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
+.modal-dialog[open] {
+    animation: modalPop var(--dur-base) var(--ease-premium) backwards;
 }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .modal-dialog::backdrop {
+        background: rgba(4, 4, 6, 0.74);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+}
+
 .modal-dialog__body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 32px;
+    gap: var(--s-3);
+    padding: var(--s-7);
 }
 .modal-dialog__title {
-    font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
     margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--t-xl);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
 }
-/* Гасим акцентную точку от глобального h2::before */
-.modal-dialog__title::before { display: none; }
 .modal-dialog__text {
-    font-size: 14.5px;
-    line-height: 1.55;
+    font-size: var(--t-md);
+    line-height: 1.6;
     color: var(--ink-muted);
 }
 .modal-dialog__actions {
     display: flex;
-    gap: 10px;
-    margin-top: 12px;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
 }
 .modal-dialog__actions .btn {
     flex: 1 1 0;
-    height: 44px;
-    padding: 0 16px;
+    min-height: 44px;
+    padding: 0 var(--s-4);
     border-radius: var(--r-md);
     box-shadow: none;
     transform: none;
 }
 
-/* Модификаторы кнопок, которых раньше не было */
-.btn--danger {
-    background: var(--danger);
-    color: var(--ink-inverse);
-    box-shadow: none;
-}
-.btn--danger:hover { background: var(--danger); filter: brightness(0.92); }
-.btn--ghost {
-    background: transparent;
-    color: var(--ink-muted);
-    border: 1px solid var(--line-strong);
-    box-shadow: none;
-}
-.btn--ghost:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--ink-subtle); }
+/* ================================================================
+   10. ПАНЕЛЬ БРОНИРОВАНИЯ
+   ================================================================ */
+.booking { display: block; }
 
-/* ================================================================
-   09. КАЛЕНДАРЬ: чипы броней, дни вне месяца, закрытие модалки
-   ================================================================ */
-.day-bookings { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.booking-chip { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.chip-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 600; }
-.chip-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.booking-chip.more { justify-content: center; background: transparent; border: 1px dashed var(--line-strong); color: var(--ink-subtle); font-size: 10px; }
-.calendar-cell.out-month { opacity: 0.4; }
-.calendar-cell.is-weekend .day-number { color: var(--ink-subtle); }
-.calendar-weekdays .weekend { color: var(--ink-subtle); }
-.calendar-cell.is-clickable { cursor: pointer; }
-.calendar-cell.is-clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.modal-overlay.is-closing { opacity: 0; visibility: hidden; }
-.modal-overlay.is-closing .modal-content { transform: scale(0.97) translateY(6px); }
-.modal-content { transition: transform var(--dur-base) var(--ease-premium); }
-@media (prefers-reduced-motion: reduce) {
-    .modal-overlay, .modal-content { transition: none; }
-}
-/* ================================================================
-   Навигация (стрелки + «Сегодня») — общий компонент для календаря и расписания
-   ================================================================ */
-.segmented-nav {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px; background: var(--surface-solid);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-pill); box-shadow: var(--shadow-sm);
-}
-.segmented-nav__btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px; border-radius: 50%;
-    color: var(--ink-muted); text-decoration: none;
-    transition: background-color 0.18s var(--ease-premium), color 0.18s var(--ease-premium);
-}
-.segmented-nav__btn:hover { background: var(--surface-hover); color: var(--ink); }
-.segmented-nav__label {
-    min-width: 120px; padding: 0 8px; text-align: center;
-    font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink);
-}
-.segmented-nav__action {
-    padding: 0 16px; height: 32px; display: inline-flex; align-items: center;
-    border-radius: var(--r-pill); font-size: 13px; font-weight: 500;
-    color: var(--ink); text-decoration: none;
-    transition: background-color 0.18s var(--ease-premium);
-}
-.segmented-nav__action:hover { background: var(--surface-hover); }
-.segmented-nav__btn[aria-disabled="true"],
-.segmented-nav__action[aria-disabled="true"] {
-    opacity: 0.35; pointer-events: none; cursor: not-allowed;
-}
-
-/* ================================================================
-   10. СЕКЦИИ ГЛАВНОЙ — hairline-сетка, без карточек и декора
-   ================================================================ */
-.section { margin-bottom: 128px; }
-.section__head { margin-bottom: 48px; }
-.section__eyebrow {
-    display: block;
-    margin-bottom: 14px;
-    font-size: 11px;
+.booking__title {
+    margin: 0 0 clamp(28px, 3.4vw, 48px);
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.2vw, 56px);
     font-weight: 500;
-    letter-spacing: 0.16em;
+    line-height: 1.02;
+    letter-spacing: -0.034em;
+    color: var(--ink);
+}
+
+/* Колонки равной высоты: align-items: stretch. Последнее поле левой
+   колонки («Цель встречи») прижимается к низу через margin-top: auto —
+   его нижняя граница встаёт ровно на уровень низа блока времени.
+   Раньше стоял align-items: start, и колонки заканчивались на разной
+   высоте: низ поля не совпадал с низом колонки времени. */
+.booking__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: stretch;
+}
+
+.booking__col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Низ колонок — строго на одной линии.
+   Селекторы длиннее, чем .booking-form .form-group и
+   .booking-form .time-picker-row (оба 0,2,0), иначе их
+   margin-bottom: 20px выигрывал и колонки расходились. */
+.booking__col > *:last-child,
+.booking-form .booking__col > *:last-child,
+.booking-form .booking__col > .time-picker-row:last-child {
+    margin-bottom: 0;
+}
+
+/* Если левая колонка выше правой — прижимаем и правую.
+   Иначе выравнивание работало бы только в одну сторону. */
+.booking__col > *:last-child { margin-top: auto; }
+
+/* «Цель встречи» — вровень с низом колонки времени.
+   margin-top: auto работает только в flex-колонке, поэтому
+   .booking__col выше объявлен flex-контейнером. */
+.booking__col > .form-group:last-of-type,
+.booking__col > .booking-form > .form-group:last-of-type,
+.booking__col > form > .form-group:last-of-type {
+    margin-top: auto;
+    margin-bottom: 0;
+}
+
+.booking__h {
+    margin: 0 0 clamp(16px, 1.8vw, 24px);
+    font-family: var(--font-display);
+    font-size: clamp(23px, 2.5vw, 34px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+}
+
+.booking__h--time { margin-top: clamp(28px, 3.4vw, 44px); }
+
+.booking__label {
+    display: block;
+    margin-bottom: var(--s-2);
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--ink-subtle);
 }
-.section__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(26px, 3vw, 36px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-    color: var(--ink);
+
+/* карточка формы */
+.card:has(#booking-form-ajax),
+.card:has(.booking-form) {
+    padding: clamp(24px, 3vw, 40px);
+    padding-bottom: clamp(24px, 3vw, 36px);
+    background:
+        radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.035), transparent 60%),
+        var(--surface-solid);
 }
 
-/* Сетка из четырёх ячеек, разделённых волосяными линиями */
-.spec-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-}
-.spec {
-    padding: 32px 40px 36px 0;
+.card:has(.booking-form) .card-title,
+.card:has(#booking-form-ajax) .card-title {
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-5);
     border-bottom: 1px solid var(--line);
+    font-size: clamp(19px, 1.9vw, 24px);
+    letter-spacing: -0.024em;
 }
-.spec:nth-child(odd) { padding-right: 48px; }
-.spec:nth-child(even) { padding-left: 48px; border-left: 1px solid var(--line); padding-right: 0; }
 
-.spec__num {
+#booking-form .card-title {
+    font-size: clamp(22px, 2.4vw, 30px);
+    letter-spacing: -0.028em;
+}
+
+/* ---------- поля формы ---------- */
+.booking-form .form-group { margin-bottom: var(--s-5); }
+.booking-form .form-group > label {
     display: block;
-    margin-bottom: 28px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
+    margin-bottom: var(--s-2);
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
     color: var(--ink-subtle);
-    font-variant-numeric: tabular-nums;
-}
-.spec__title {
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-}
-.spec__text {
-    margin: 0;
-    max-width: 36ch;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--ink-muted);
 }
 
-/* Три колонки, только верхняя линия */
-.step-grid {
+.booking-form .input-field,
+.booking-form select,
+.booking-form input[type="text"],
+.booking-form .custom-select-trigger {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-input);
+    color: var(--ink);
+    font-size: var(--t-md);
+    transition: border-color 140ms linear, background-color 140ms linear;
+}
+
+.booking-form .input-field:hover,
+.booking-form select:hover,
+.booking-form input[type="text"]:hover,
+.booking-form .custom-select-trigger:hover {
+    border-color: var(--line-strong);
+}
+
+.booking-form .input-field:focus,
+.booking-form select:focus,
+.booking-form input[type="text"]:focus,
+.booking-form .custom-select-trigger:focus-visible {
+    outline: none;
+    border-color: var(--accent-line);
+    background: var(--surface-raised);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- крупный селект ---------- */
+.booking-form .custom-select-trigger {
+    height: 56px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    background: #16171A;
+    font-size: var(--t-lg);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.booking-form .custom-select-trigger:hover { background: #1B1C20; }
+
+.booking-form .custom-options {
+    border-radius: 14px;
+    background: var(--surface-overlay);
+    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.9);
+}
+
+.booking-form .custom-option {
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: var(--t-md);
+}
+
+.booking-form input[type="text"],
+.booking-form #id_title {
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    background: #16171A;
+    font-size: var(--t-md);
+}
+
+/* ---------- даты: сетка 7 в ряд ---------- */
+.booking-form #date-picker,
+.booking-form .calendar-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 48px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+    scroll-snap-type: none;
 }
-.step {
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
+
+.booking-form #date-picker > button,
+.booking-form .custom-date-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 74px;
+    padding: var(--s-1) 2px;
+    border: 0;
+    border-radius: 12px;
+    background: #16171A;
+    color: var(--ink);
+    scroll-snap-align: none;
+    transition: background-color 120ms linear, color 120ms linear;
 }
-.step__num {
-    display: block;
-    margin-bottom: 20px;
+
+@media (hover: hover) and (pointer: fine) {
+    .booking-form #date-picker > button:hover,
+    .booking-form .custom-date-btn:hover { background: #1E1F24; }
+}
+
+.booking-form #date-picker > button small,
+.booking-form .custom-date-btn small {
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: capitalize;
+    color: var(--ink-faint);
 }
-.step__title {
-    margin: 0 0 10px;
+
+.booking-form #date-picker > button b,
+.booking-form .custom-date-btn b {
     font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.025em;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
     color: var(--ink);
 }
-.step__text {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--ink-muted);
+
+.booking-form #date-picker > button.active,
+.booking-form .custom-date-btn.active {
+    background: #F3F4F6;
+    border-color: #F3F4F6;
+    color: #08090B;
+    box-shadow: none;
 }
 
-@media (max-width: 900px) {
-    .section { margin-bottom: 80px; }
-    .section__head { margin-bottom: 32px; }
+.booking-form #date-picker > button.active small,
+.booking-form #date-picker > button.active b,
+.booking-form .custom-date-btn.active small,
+.booking-form .custom-date-btn.active b { color: #08090B; }
 
-    .spec-grid { grid-template-columns: 1fr; }
-    .spec,
-    .spec:nth-child(odd),
-    .spec:nth-child(even) {
-        padding: 28px 0;
-        border-left: none;
+.booking-form #date-picker > button:focus,
+.booking-form .custom-date-btn:focus { outline: none; }
+.booking-form #date-picker > button:focus-visible,
+.booking-form .custom-date-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-line);
+}
+
+/* ---------- время в форме ----------
+   Высота 200, слот 48 + gap 4 → 3 слота = 152,
+   padding = (200 − 152) / 2 = 24. */
+.booking-form .time-picker-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: none;
+    margin: 0 0 var(--s-5);
+}
+
+.booking-form .time-picker-col {
+    flex: 1 1 0;
+    max-width: none;
+    padding: 14px 14px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 18px;
+    background: #131418;
+}
+
+.booking-form .time-picker-col > label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: var(--t-base);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    text-align: center;
+    color: var(--ink);
+}
+
+.booking-form #start-picker,
+.booking-form #end-picker {
+    height: 200px;
+    padding: 24px 0;
+    gap: 4px;
+    mask-image: linear-gradient(to bottom,
+        transparent 0, #000 calc(24px + 24px),
+        #000 calc(100% - 24px - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom,
+        transparent 0, #000 calc(24px + 24px),
+        #000 calc(100% - 24px - 24px), transparent 100%);
+}
+
+.booking-form #start-picker button,
+.booking-form #end-picker button {
+    flex: 0 0 48px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-subtle);
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .booking-form #start-picker button:hover,
+    .booking-form #end-picker button:hover { background: rgba(255, 255, 255, 0.05); }
+}
+
+.booking-form #start-picker button.active,
+.booking-form #end-picker button.active {
+    background: #2B2D33;
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+/* ---------- шапка выбора ---------- */
+.booking-form .pick-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+}
+
+.booking-form .pick-head__left {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.booking-form .pick-head__label {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+}
+
+.booking-form .pick-head__date {
+    font-family: var(--font-display);
+    font-size: var(--t-md);
+    font-weight: 500;
+    letter-spacing: -0.008em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.booking-form .pick-head__right { flex: 0 0 auto; }
+
+.booking-form .pick-head__time {
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.7vw, 21px);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.booking-form .time-error-group { min-width: 0; }
+
+/* ---------- кнопка ---------- */
+.booking-form .btn-submit,
+.booking-form button[type="submit"],
+#booking-form-ajax .btn-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    min-height: 56px;
+    margin-top: clamp(28px, 3.4vw, 44px);
+    border-radius: 14px;
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+/* ================================================================
+   11. СПИСОК КОМНАТ В ФОРМЕ
+   ================================================================ */
+.booking-form .room-pick {
+    display: grid;
+    gap: 6px;
+}
+
+.booking-form .room-pick__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    background: #16171A;
+    color: var(--ink);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 120ms linear, border-color 120ms linear;
+}
+
+.booking-form .room-pick__item:hover {
+    background: #1E1F24;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.booking-form .room-pick__item[aria-checked="true"] {
+    background: #F3F4F6;
+    border-color: #F3F4F6;
+    color: #08090B;
+}
+
+.booking-form .room-pick__name {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.booking-form .room-pick__meta {
+    font-size: var(--t-sm);
+    line-height: 1.35;
+    color: var(--ink-subtle);
+}
+
+.booking-form .room-pick__item[aria-checked="true"] .room-pick__meta {
+    color: rgba(8, 9, 11, 0.62);
+}
+
+.booking-form .room-pick__empty {
+    padding: 12px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    font-size: var(--t-md);
+    color: var(--ink-subtle);
+}
+
+.booking-form .room-pick__legacy { display: none; }
+
+/* ================================================================
+   12. АДАПТИВ
+   ================================================================ */
+@media screen and (max-width: 1024px) {
+    .time-picker-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--s-4);
     }
-    .spec__num { margin-bottom: 20px; }
 
-    .step-grid { grid-template-columns: 1fr; gap: 32px; }
+    .rules-grid { grid-template-columns: 1fr; }
+}
+
+@media screen and (max-width: 900px) {
+    .booking__grid { grid-template-columns: 1fr; gap: var(--s-7); }
+
+    /* в одну колонку выравнивание по низу не нужно —
+       возвращаем обычный поток */
+    .booking__col { display: block; }
+    .booking__col > .form-group:last-of-type,
+    .booking__col > .booking-form > .form-group:last-of-type,
+    .booking__col > form > .form-group:last-of-type {
+        margin-top: 0;
+        margin-bottom: var(--s-5);
+    }
+
+    .schedule-header-row { flex-direction: column; align-items: stretch; }
+    .schedule-header-row .segmented-nav { align-self: flex-start; }
+}
+
+@media screen and (max-width: 768px) {
+    .time-picker-row { gap: var(--s-3); }
+
+    .custom-date-btn,
+    #date-picker > button { min-width: 64px; min-height: 54px; }
+    .custom-date-btn b,
+    #date-picker > button b { font-size: var(--t-base); }
+
+    .calendar-cell { min-height: 62px; padding: 3px; }
+    .calendar-weekdays > div { letter-spacing: 0.04em; font-size: var(--t-2xs); }
+    .day-number { width: 20px; height: 20px; font-size: var(--t-2xs); }
+
+    /* чип: только время — иначе не читается */
+    .booking-chip { padding: 2px 3px; font-size: var(--t-2xs); }
+    .booking-chip .chip-title { display: none; }
+
+    .calendar-top-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s-4);
+    }
+    .segmented-nav { width: 100%; justify-content: space-between; }
+
+    /* таблица расписания → карточки */
+    .card table,
+    .card thead,
+    .card tbody,
+    .card tr,
+    .card th,
+    .card td { display: block; width: 100%; }
+    .card thead { display: none; }
+    .card tr:not(.empty-row) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-2);
+        margin-bottom: var(--s-3);
+        padding: var(--s-4);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        background: var(--surface-solid);
+    }
+    .card td {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s-4);
+        padding: 0;
+        border: none;
+        text-align: right;
+    }
+
+    .actions-wrapper { justify-content: flex-end; }
+
+    .schedule-table-wrapper { overflow-x: visible; }
+    .schedule-table-wrapper table { min-width: 0; }
+}
+
+@media (max-width: 720px) {
+    .card { padding: var(--s-5); }
+    .booking-form .time-picker-row { gap: var(--s-3); }
+    .booking-form .time-picker-col { flex: 1 1 0; }
+    .booking-form #start-picker,
+    .booking-form #end-picker {
+        height: 168px;
+        padding: 8px 0;
+        mask-image: linear-gradient(to bottom,
+            transparent 0, #000 calc(8px + 24px),
+            #000 calc(100% - 8px - 24px), transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom,
+            transparent 0, #000 calc(8px + 24px),
+            #000 calc(100% - 8px - 24px), transparent 100%);
+    }
+}
+
+@media (max-width: 700px) {
+    .booking-form #date-picker,
+    .booking-form .calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .booking-form #date-picker > button,
+    .booking-form .custom-date-btn { min-height: 64px; }
+    .booking-form #date-picker > button b,
+    .booking-form .custom-date-btn b { font-size: 18px; }
+    .booking-form .time-picker-row { grid-template-columns: 1fr; gap: 10px; }
+}
+
+@media (max-width: 560px) {
+    .booking-form .pick-head { align-items: flex-start; }
+    .booking-form .pick-head__time { font-size: var(--t-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay,
+    .modal-content,
+    .rule-card { transition: none; }
+}
+
+/* ================================================================
+   ПЕРЕЛИСТЫВАНИЕ МЕСЯЦА — горизонтальный слайд
+   Трек и слои создаёт calendar.js.
+
+   Старый и новый месяцы лежат рядом в треке шириной 200%.
+   Вперёд: [старый, новый], трек едет 0 → -50% — старый уезжает
+   влево, новый приезжает справа. Назад: [новый, старый], трек
+   едет -50% → 0 — зеркально.
+
+   Высота контейнера анимируется вместе со сдвигом, поэтому низ
+   страницы доезжает плавно, а не скачком. Компенсация скролла
+   не нужна: пользователь остаётся там, где нажал стрелку.
+   ================================================================ */
+.mc-track {
+    display: flex;
+    align-items: flex-start;
+    width: 200%;
+    will-change: transform;
+}
+
+.mc-layer {
+    flex: 0 0 50%;
+    width: 50%;
+    min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-track { will-change: auto; }
 }

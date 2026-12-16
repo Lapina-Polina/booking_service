@@ -165,6 +165,15 @@ if os.getenv('POSTGRES_HOST'):
         }
     }
 else:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'POSTGRES_HOST не задан: без PostgreSQL не работает защита '
+            'от пересечений броней (ExclusionConstraint, миграция 0005).'
+        )
+    warnings.warn(
+        'SQLite: ExclusionConstraint отключён, конкурентная защита отсутствует.',
+        RuntimeWarning,
+    )
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',

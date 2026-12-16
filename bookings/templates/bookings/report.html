@@ -9,12 +9,11 @@
         <p class="report-sub">Отчёт по загрузке переговорных комнат.</p>
     </div>
 
-    <div class="report-actions">
-        {% if user.is_staff %}
+    {% if user.is_staff %}
+        <div class="report-actions">
             <a href="{% url 'export_report_csv' %}" class="btn">Скачать CSV</a>
-        {% endif %}
-        <a href="{% url 'room_list' %}" class="btn btn-outline">На главную</a>
-    </div>
+        </div>
+    {% endif %}
 </div>
 
 <div class="card card--flush">

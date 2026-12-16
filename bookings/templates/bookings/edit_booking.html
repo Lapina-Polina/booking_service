@@ -4,81 +4,105 @@
 {% block title %}Редактирование | CORE{% endblock %}
 
 {% block content %}
-<div class="card edit-card">
-    <div>
-        <h2 class="no-dot">Редактирование брони</h2>
-        <p class="edit-sub">Внесите изменения и сохраните</p>
-    </div>
+<section class="booking edit-page" id="edit-booking">
+    <h2 class="booking__title">Редактирование брони</h2>
+    <p class="edit-sub">Внесите изменения и сохраните</p>
 
     {% if form.errors %}
-        <div class="edit-errors" role="alert">
+        <div class="form-errors-box" role="alert">
             {% for field in form %}
-                {% for error in field.errors %}{{ error }}<br>{% endfor %}
+                {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
             {% endfor %}
-            {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
         </div>
     {% endif %}
 
     <form method="post" action="" class="booking-form" novalidate>
         {% csrf_token %}
 
-        <div class="flex-row">
-            <div class="form-group {% if form.room.errors %}has-error{% endif %}">
-                <label>Локация</label>
-                <div class="custom-select-wrapper" id="custom-room-select">
-                    <div class="custom-select-trigger">
-                        <span id="room-trigger-text">{% if form.instance.room %}{{ form.instance.room.name }}{% else %}Выберите переговорную{% endif %}</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </div>
-                    <div class="custom-options" role="listbox" aria-label="Переговорная">
+        <div class="booking__grid">
+
+            <!-- ЛЕВАЯ КОЛОНКА: пространство списком, под ним цель встречи -->
+            <div class="booking__col">
+                <h3 class="booking__h">Выбери пространство</h3>
+
+                <div class="form-group {% if form.room.errors %}has-error{% endif %}">
+                    <div class="room-pick" id="room-pick" role="radiogroup" aria-label="Выберите переговорную">
                         {% for r in form.room.field.queryset %}
-                            <div class="custom-option{% if form.instance.room_id == r.id %} selected{% endif %}"
-                                 data-value="{{ r.id }}"
-                                 role="option"
-                                 aria-selected="{% if form.instance.room_id == r.id %}true{% else %}false{% endif %}">{{ r.name }}</div>
+                            <button type="button"
+                                    class="room-pick__item{% if form.instance.room_id == r.id %} is-active{% endif %}"
+                                    data-room-id="{{ r.id }}"
+                                    role="radio"
+                                    aria-checked="{% if form.instance.room_id == r.id %}true{% else %}false{% endif %}">
+                                <span class="room-pick__name">{{ r.name }}</span>
+                                <span class="room-pick__meta">
+                                    {% if r.location %}{{ r.location }}{% endif %}
+                                    {% if r.location and r.capacity %} · {% endif %}
+                                    {% if r.capacity %}до {{ r.capacity }} чел.{% endif %}
+                                </span>
+                            </button>
+                        {% empty %}
+                            <span class="room-pick__empty">Комнат пока нет</span>
                         {% endfor %}
                     </div>
+
+                    {% if form.room.errors %}
+                        <span class="field-error">{{ form.room.errors.0 }}</span>
+                    {% endif %}
+
+                    <!-- нативный select остаётся источником значения формы -->
+                    <div class="form-hidden">{{ form.room }}</div>
                 </div>
-                <div class="form-hidden">{{ form.room }}</div>
-                {% if form.room.errors %}<span class="field-error">{{ form.room.errors.0 }}</span>{% endif %}
+
+                <div class="form-group {% if form.title.errors %}has-error{% endif %}">
+                    <label class="booking__label" for="{{ form.title.id_for_label }}">Цель встречи</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <span class="field-error">{{ form.title.errors.0 }}</span>
+                    {% endif %}
+                </div>
             </div>
 
-            <div class="form-group {% if form.title.errors %}has-error{% endif %}">
-                <label for="{{ form.title.id_for_label }}">Цель встречи</label>
-                {{ form.title }}
-                {% if form.title.errors %}<span class="field-error">{{ form.title.errors.0 }}</span>{% endif %}
-            </div>
-        </div>
+            <!-- ПРАВАЯ КОЛОНКА: дата и время -->
+            <div class="booking__col">
+                <h3 class="booking__h">Выбери дату</h3>
 
-        <div class="form-group {% if form.start_time.errors or form.end_time.errors %}has-error{% endif %}">
-            <label>Выберите дату</label>
-            <div class="calendar-grid" id="date-picker"
-                 data-now="{{ server_now|date:'c' }}"
-                 data-max-hours="{{ max_booking_hours|default:4 }}"></div>
-            <div class="form-hidden">{{ form.start_time }}{{ form.end_time }}</div>
-            {% if form.start_time.errors or form.end_time.errors %}
-                <span class="field-error">
-                    {% if form.start_time.errors %}{{ form.start_time.errors.0 }}{% endif %}
-                    {% if form.end_time.errors %} {{ form.end_time.errors.0 }}{% endif %}
-                </span>
-            {% endif %}
-        </div>
+                <div class="form-group time-error-group {% if form.start_time.errors or form.end_time.errors %}has-error{% endif %}">
+                    <div class="calendar-grid" id="date-picker"
+                         data-now="{{ server_now|date:'c' }}"
+                         data-max-hours="{{ max_booking_hours|default:4 }}"></div>
 
-        <div class="time-picker-row">
-            <div class="time-picker-col">
-                <label id="start-picker-label">Начало</label>
-                <div id="start-picker" role="listbox" aria-labelledby="start-picker-label"></div>
-            </div>
-            <div class="time-picker-col">
-                <label id="end-picker-label">Окончание</label>
-                <div id="end-picker" role="listbox" aria-labelledby="end-picker-label"></div>
+                    {% if form.start_time.errors or form.end_time.errors %}
+                        <span class="field-error field-error--after">
+                            {% if form.start_time.errors %}{{ form.start_time.errors.0 }}{% endif %}
+                            {% if form.end_time.errors %} {{ form.end_time.errors.0 }}{% endif %}
+                        </span>
+                    {% endif %}
+
+                    <div class="form-hidden">{{ form.start_time }}{{ form.end_time }}</div>
+                </div>
+
+                <h3 class="booking__h booking__h--time">Выбери время</h3>
+
+                <div class="time-picker-row">
+                    <div class="time-picker-col">
+                        <label id="start-picker-label">Приду в</label>
+                        <div id="start-picker" class="time-scroll-col"
+                             role="listbox" aria-labelledby="start-picker-label"></div>
+                    </div>
+                    <div class="time-picker-col">
+                        <label id="end-picker-label">Уйду в</label>
+                        <div id="end-picker" class="time-scroll-col"
+                             role="listbox" aria-labelledby="end-picker-label"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="edit-actions">
-            <button type="submit" class="btn">Сохранить</button>
-            <a href="{% url 'room_list' %}" class="btn-reset-filters">Отмена</a>
+            <button type="submit" class="btn btn-submit">Сохранить</button>
+            <a href="{% url 'room_list' %}" class="btn btn-outline">Отмена</a>
         </div>
     </form>
-</div>
+</section>
 {% endblock %}

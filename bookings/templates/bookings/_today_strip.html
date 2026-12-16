@@ -1,0 +1,78 @@
+<div class="dayrail" style="--rail-cols: {{ dayrail_hours|length|default:15 }}">
+
+    <div class="dayrail__head">
+        <div class="dayrail__intro">
+            <span class="eyebrow dayrail__label">
+                {% if dayrail_is_today %}Сегодня{% else %}Занятость{% endif %}
+            </span>
+
+            <h3 class="dayrail__status">{{ date_label|default:"Расписание на день" }}</h3>
+
+            <div class="dayrail__meta">
+                {% if total_count %}
+                    {% if free_count == total_count %}
+                        <span class="dayrail__pill">
+                            <span class="dayrail__dot" aria-hidden="true"></span>
+                            Все комнаты свободны
+                        </span>
+                    {% elif free_count == 0 %}
+                        <span class="dayrail__pill is-full">
+                            <span class="dayrail__dot" aria-hidden="true"></span>
+                            Всё занято
+                        </span>
+                    {% else %}
+                        <span class="dayrail__pill">
+                            <span class="dayrail__dot" aria-hidden="true"></span>
+                            Свободно {{ free_count }} из {{ total_count }}
+                        </span>
+                    {% endif %}
+
+                    {% if next_window %}
+                        <span class="dayrail__hint">Ближайшее окно — {{ next_window }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="dayrail__hint">С 8:00 до 23:00 · бронирование по часам</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <a class="btn btn--sm dayrail__cta" href="#booking-form">Выбрать комнату</a>
+    </div>
+
+    <div class="dayrail__scale" aria-hidden="true">
+        <span></span>
+        <div class="dayrail__ticks">
+            {% for tick in dayrail_hours %}<span>{{ tick }}</span>{% endfor %}
+        </div>
+    </div>
+
+    {% if dayrail_rooms %}
+        {% for room in dayrail_rooms %}
+            <div class="dayrail__row">
+                <span class="rail-row__name" title="{{ room.name }}">{{ room.name }}</span>
+                <div class="rail" role="img"
+                     aria-label="{{ room.name }}: занято {{ room.busy_count }} из {{ dayrail_hours|length }} часов">
+                    {% for slot in room.slots %}
+                        <span class="rail__cell{% if slot.busy %} is-busy{% endif %}{% if slot.mine %} is-mine{% endif %}"></span>
+                    {% endfor %}
+                    {% if now_pct %}<span class="rail-now" style="--now: {{ now_pct }}"></span>{% endif %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="dayrail__foot">
+            <div class="legend">
+                <span class="legend__item"><span class="legend__swatch"></span>свободно</span>
+                <span class="legend__item"><span class="legend__swatch legend__swatch--busy"></span>занято</span>
+                <span class="legend__item"><span class="legend__swatch legend__swatch--mine"></span>моя бронь</span>
+            </div>
+            <a class="btn-outline btn btn--sm" href="{% url 'calendar' %}">Весь день</a>
+        </div>
+    {% else %}
+        <div class="dayrail__foot">
+            <span class="dayrail__hint">Комнат пока нет — добавьте их в админке.</span>
+            <a class="btn-outline btn btn--sm" href="{% url 'calendar' %}">Открыть календарь</a>
+        </div>
+    {% endif %}
+
+</div>

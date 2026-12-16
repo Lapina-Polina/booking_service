@@ -1,102 +1,169 @@
 /* ================================================================
-   Мобильная адаптация
-   Восстановлено по исходной версии. Правки только точечные:
-   - колесо времени: padding пересчитан под высоту (было 60px при height 200px)
-   - «Выйти» на телефоне: форма прилипает к правому краю, не уезжает
-   - чипы календаря: время видно (было 4×4px точка)
-   - карточки комнат: убрано противоречие 85vw vs max-width 320px
+   CORE — МОБИЛЬНАЯ АДАПТАЦИЯ
+   Шапка, контейнер, лендинг, поиск, комнаты, подвал.
+
+   Здесь только каркас и плотность. Состояния календаря и таблиц —
+   в booking.css, чтобы у каждого правила был один владелец.
    ================================================================ */
 
+/* ---------- планшет ---------- */
 @media screen and (max-width: 1024px) {
-    .container { padding-inline: 20px; }
+    :root {
+        --header-h: 56px;
+        --gutter: var(--s-5);
+    }
 
-    .card, .room-card { border-radius: var(--r-lg); }
-
+    /* комнаты лентой — только там, где действительно свайпают.
+       Мышью список остаётся сеткой: иначе 4-я карточка недостижима. */
     .rooms-grid {
-        display: flex; flex-wrap: nowrap; overflow-x: auto;
-        scroll-snap-type: x mandatory; gap: 16px;
-        padding: 0 20px 24px 20px; margin: 0 -20px; width: calc(100% + 40px);
-        mask-image: linear-gradient(to right, black 85%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
-    }
-    .room-card { flex: 0 0 min(86%, 340px); max-width: 340px; scroll-snap-align: center; }
-
-    .time-picker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-    /* Высота 200px, слот 48px + gap 8px → 3 слота = 160px, padding = (200-160)/2 = 20px */
-    #start-picker, #end-picker {
-        height: 200px;
-        padding: 20px 0;
-        background: var(--surface-hover); border-radius: 16px;
-        mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-    }
-    #start-picker button, #end-picker button { color: var(--ink-muted); font-weight: 500; border-radius: 12px; }
-    #start-picker button.active, #end-picker button.active {
-        background: var(--surface-solid); color: var(--ink);
-        box-shadow: var(--shadow-sm);
+        display: grid;
     }
 
-    .card table, .card thead, .card tbody, .card th, .card td, .card tr { display: block; width: 100%; }
-    .card thead { display: none; }
-    .card tr:not(.empty-row) {
-        margin-bottom: 16px; padding: 20px; background: var(--surface-solid);
-        border-radius: 16px; border: 1px solid var(--line);
-        display: flex; flex-direction: column; gap: 8px;
-    }
-    .card td { display: flex; justify-content: space-between; border: none; padding: 0; }
-
-    .vk-header { background: var(--surface-glass); }
-    .header-content { padding-inline: 20px; height: 60px; }
-
-    /* Навигация: скроллится, но «Выйти» и тема остаются доступны справа */
     .nav-links {
-        overflow-x: auto; overflow-y: hidden; white-space: nowrap;
-        scrollbar-width: none; -ms-overflow-style: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        scrollbar-width: none;
+        scroll-padding-inline: var(--gutter);
+        padding-block: 6px;
     }
     .nav-links::-webkit-scrollbar { display: none; }
 
     .header-user { display: none; }
 
     .header-form {
-        position: sticky; right: 0;
-        padding-left: 12px;
-        background: linear-gradient(to right, transparent, var(--surface-glass) 20%);
+        position: relative;
+        padding-left: var(--s-3);
+        background: linear-gradient(to right, transparent, rgba(var(--bg-base-rgb), 0.94) 45%);
     }
     .theme-toggle { flex-shrink: 0; }
 }
 
+/* Лента комнат — тач-устройства */
+@media screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
+    .rooms-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: var(--s-4);
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--gutter);
+        margin-inline: calc(-1 * var(--gutter));
+        padding: 4px var(--gutter) var(--s-4);
+        scrollbar-width: none;
+        scroll-behavior: smooth;
+    }
+    .rooms-grid::-webkit-scrollbar { display: none; }
+
+    .rooms-grid:has(.empty-rooms) {
+        display: block;
+        margin-inline: 0;
+        padding-inline: 0;
+    }
+
+    .room-card {
+        flex: 0 0 min(84%, 340px);
+        max-width: 340px;
+        scroll-snap-align: start;
+    }
+}
+
+/* ---------- узкий планшет ---------- */
+@media screen and (max-width: 900px) {
+    :root {
+        --space-block: 56px;
+        --space-head: 36px;
+    }
+
+    .card { padding: var(--s-5); }
+
+    .spec-grid { grid-template-columns: 1fr; }
+    .spec,
+    .spec:nth-child(even) {
+        padding: var(--s-6) 0;
+        border-left: none;
+    }
+    .spec__num { margin-bottom: var(--s-4); }
+
+    .step-grid { grid-template-columns: 1fr; gap: var(--s-7); }
+
+    .site-footer { margin-top: var(--s-9); padding: var(--s-8) var(--gutter); }
+    .footer-logo { margin-bottom: var(--s-4); }
+}
+
+/* ---------- телефон ---------- */
 @media screen and (max-width: 768px) {
-    .search-form { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .header-content { gap: var(--s-3); }
+
+    /* поиск: два поля в ряд, остальное на всю ширину */
+    .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-3);
+        width: 100%;
+    }
     .search-form > .form-group:nth-child(1),
     .search-form > .form-group:nth-child(2) { flex: 0 0 100%; width: 100%; }
-    .search-form > .time-group { flex: 0 0 calc(50% - 6px); width: calc(50% - 6px); margin: 0; }
+    .search-form > .time-group {
+        flex: 0 0 calc(50% - var(--s-2));
+        width: calc(50% - var(--s-2));
+        min-width: 0;
+        margin: 0;
+    }
     .search-form > .amenity-filter-group,
     .search-form > .search-actions { flex: 0 0 100%; width: 100%; }
 
-    .search-actions { display: flex; flex-direction: row; gap: 12px; margin-top: 12px; }
-    .search-actions .btn, .btn-reset-filters { flex: 1; justify-content: center; }
+    .search-actions {
+        display: flex;
+        flex-direction: row;
+        gap: var(--s-2);
+        margin-top: 0;
+    }
+    .search-actions > * { flex: 1 1 0; min-width: 0; justify-content: center; }
 
-    .amenity-filter-group label { text-transform: none; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+    .amenity-filter-group label {
+        letter-spacing: 0;
+        font-size: var(--t-sm);
+        text-transform: none;
+    }
 
-    /* Сетка календаря: убран двойной border-bottom (был и у .calendar-week, и у .calendar-cell) */
-    .calendar-cell { min-height: 64px; padding: 4px; border-right: 1px solid var(--line); }
-    .calendar-weekdays > div { padding: 8px 2px; font-size: 9px; }
-    .day-number { font-size: 11px; width: 22px; height: 22px; }
+    h1 { font-size: clamp(30px, 8.5vw, 40px); }
+    p.subtitle { margin-bottom: var(--s-8); }
 
-    /* Чипы: компактные, но время читается (было 4×4px с font-size: 0) */
-    .booking-chip { padding: 2px 4px; font-size: 9px; }
-    .booking-chip .chip-title { display: none; }
+    /* плотность: главный рычаг «слишком длинного сайта» */
+    .container { padding-block: var(--s-7); }
+    .hero { padding-block: clamp(56px, 12vw, 88px); margin-bottom: var(--space-block); }
+    .hero-title { margin-bottom: var(--s-4); }
+    .hero .subtitle { margin-bottom: var(--s-6); }
+    .section__head { margin-bottom: var(--space-head); }
+    .step { padding-top: var(--s-4); }
+    .step__num { margin-bottom: var(--s-3); }
+    .spec { padding-block: var(--s-5); }
+}
 
-    .calendar-top-header { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .segmented-nav { width: 100%; justify-content: space-between; }
-    .calendar-page { padding-bottom: 120px; }
+/* ---------- маленький телефон ---------- */
+@media screen and (max-width: 480px) {
+    :root {
+        --space-block: 44px;
+        --space-head: 28px;
+        --space-tight: 20px;
+        --gutter: var(--s-4);
+    }
 
-    .time-picker-row { gap: 12px; }
-    .auth-card { padding: 32px 24px; }
+    h1 { font-size: clamp(28px, 9vw, 34px); letter-spacing: -0.03em; }
+    p.subtitle { font-size: var(--t-base); }
+    .hero::before, .hero::after { font-size: 9px; letter-spacing: 0.16em; }
+    .hero { padding-block: var(--s-8); }
+
+    .account__menu { width: min(232px, calc(100vw - var(--s-6))); right: -4px; }
+
+    .site-footer { margin-top: var(--s-7); padding: var(--s-6) var(--gutter); }
+    .footer-logo { font-size: clamp(30px, 9vw, 44px); margin-bottom: var(--s-3); }
+    .footer-sub { font-size: var(--t-2xs); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .rooms-grid { scroll-behavior: auto; }
-    #start-picker, #end-picker { scroll-behavior: auto; }
 }

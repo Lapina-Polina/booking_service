@@ -1,349 +1,496 @@
-/**
- * calendar.js — модальное окно календаря
- * =====================================================================
- *
- * Назначение:
- *   Показывает детали бронирований выбранного дня в модальном окне
- *   поверх месячной сетки календаря.
- *
- * Откуда берёт данные:
- *   Из <script id="bookings-data" type="application/json">
- *   (Django-тег {{ bookings_data|json_script:"bookings-data" }}).
- *   Внутри — массив объектов вида:
- *     { date, id, title, start, end, room, user, is_mine }
- *
- * Безопасность:
- *   Пользовательские данные (название встречи, имя, комната)
- *   вставляются ТОЛЬКО через textContent. Никакого innerHTML —
- *   XSS-вектора нет.
- *
- * Доступность:
- *   - role="dialog" + aria-modal="true" (ставится защитно, если забыли в HTML)
- *   - focus trap внутри модалки
- *   - возврат фокуса на элемент-триггер после закрытия
- *   - закрытие по Esc, ✕, клику вне окна
- *   - дни с бронями — role="button" tabindex="0" + Enter/Space
- *
- * Побочные эффекты:
- *   - Блокирует скролл body, пока модалка открыта
- *   - Компенсирует исчезновение скроллбара через padding-right,
- *     чтобы интерфейс не «дёргался» вправо
- * =====================================================================
- */
+'use strict';
 
-"use strict";
+/* ================================================================
+   calendar.js — месячная сетка и модальное окно дня
+   ----------------------------------------------------------------
+   Подключение в calendar.html:
+     <script src="{% static 'bookings/js/calendar.js' %}"></script>
+   Обычный скрипт, НЕ модуль: import/export запрещены.
 
-document.addEventListener("DOMContentLoaded", function () {
-    "use strict";
+   Стрелки месяца в шаблоне размечены как .segmented-nav__btn —
+   именно по этому классу и перехватывается клик. Раньше код искал
+   .calendar-arrow-btn, которого нет, поэтому клик уходил по href
+   и страница перезагружалась целиком.
 
-    /* =================================================================
-       1. ПОИСК ОБЯЗАТЕЛЬНЫХ ЭЛЕМЕНТОВ
-       Если календаря на странице нет — тихо выходим, чтобы скрипт
-       можно было подключать глобально без ошибок.
-       ================================================================= */
-    const bookingsEl = document.getElementById("bookings-data");
-    const modal = document.getElementById("calendar-modal");
+   Данные дня: <script id="bookings-data" type="application/json">.
+   Пользовательский текст вставляется только через textContent.
+   ================================================================ */
 
-    if (!bookingsEl || !modal) return;
+let bound = false;
+let els = null;
+let byDate = new Map();
 
-    const modalDate = document.getElementById("modal-date");
-    const modalBookings = document.getElementById("modal-bookings");
-    const closeButton = modal.querySelector(".modal-close");
-    const modalContent = modal.querySelector(".modal-content");
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-    if (!modalDate || !modalBookings || !closeButton || !modalContent) {
-        console.error("[calendar.js] Не найдены обязательные элементы календаря.");
-        return;
-    }
+/* Ссылки навигации по месяцам (в calendar.html — segmented-nav) */
+const NAV_SELECTOR =
+    '.calendar-page .segmented-nav__btn[href], ' +
+    '.calendar-page .segmented-nav__action[href]';
 
-    /* =================================================================
-       2. ЗАЩИТНЫЙ ARIA
-       Всё, что можно гарантировать из JS, гарантируем — даже если
-       в шаблоне случайно забыли атрибут. Ничего не перезаписываем,
-       если атрибут уже есть.
-       ================================================================= */
-    if (!modal.hasAttribute("role")) {
-        modal.setAttribute("role", "dialog");
-    }
-    if (!modal.hasAttribute("aria-modal")) {
-        modal.setAttribute("aria-modal", "true");
-    }
-    if (!modal.hasAttribute("aria-labelledby")) {
-        // Заголовок модалки — это #modal-date
-        modal.setAttribute("aria-labelledby", "modal-date");
-    }
-    if (!closeButton.hasAttribute("aria-label")) {
-        closeButton.setAttribute("aria-label", "Закрыть");
-    }
-    // tabindex="-1" нужен для modalContent.focus() —
-    // без него фокус не перейдёт на <div> в крайнем случае
-    if (!modalContent.hasAttribute("tabindex")) {
-        modalContent.setAttribute("tabindex", "-1");
-    }
-
-    /* =================================================================
-       3. ПАРСИНГ ДАННЫХ
-       json_script даёт валидный JSON, но защищаемся от:
-       - пустого textContent (null)
-       - битого JSON (руками поправили шаблон)
-       ================================================================= */
-    let bookingsData;
-
+function parseBookings(text) {
+    let data;
     try {
-        bookingsData = JSON.parse(bookingsEl.textContent || "[]");
+        data = JSON.parse(text || '[]');
     } catch (error) {
-        console.error("[calendar.js] Не удалось прочитать данные календаря:", error);
+        console.error('[calendar.js] Не удалось прочитать данные календаря:', error);
+        return new Map();
+    }
+
+    if (!Array.isArray(data)) {
+        console.error('[calendar.js] Данные календаря должны быть массивом.');
+        return new Map();
+    }
+
+    const map = new Map();
+
+    data.forEach((booking) => {
+        if (!booking || typeof booking.date !== 'string' || !DATE_RE.test(booking.date)) return;
+        if (!map.has(booking.date)) map.set(booking.date, []);
+        map.get(booking.date).push(booking);
+    });
+
+    /* Порядок внутри дня не зависит от бэкенда */
+    map.forEach((list) => {
+        list.sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
+    });
+
+    return map;
+}
+
+function createTextElement(className, text) {
+    const element = document.createElement('div');
+    element.className = className;
+    element.textContent = typeof text === 'string' ? text : '';
+    return element;
+}
+
+function openModal(dateStr, bookings, trigger) {
+    if (!els) return;
+
+    const parts = dateStr.split('-').map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
+    const dateObj = new Date(year, month - 1, day);
+
+    if (
+        dateObj.getFullYear() !== year ||
+        dateObj.getMonth() !== month - 1 ||
+        dateObj.getDate() !== day
+    ) {
         return;
     }
 
-    if (!Array.isArray(bookingsData)) {
-        console.error("[calendar.js] Данные календаря должны быть массивом.");
+    const alreadyOpen = els.modal.classList.contains('is-open');
+
+    if (!alreadyOpen) {
+        els.previousFocus = trigger;
+        els.previousBodyOverflow = document.body.style.overflow;
+        els.previousBodyPaddingRight = document.body.style.paddingRight;
+    }
+
+    els.modalDate.textContent = dateObj.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    els.modalBookings.replaceChildren();
+
+    bookings.forEach((booking) => {
+        const item = document.createElement('div');
+        item.className = 'modal-booking-item';
+
+        const start = typeof booking.start === 'string' ? booking.start : '';
+        const end = typeof booking.end === 'string' ? booking.end : '';
+        item.appendChild(createTextElement('modal-booking-time', start + ' — ' + end));
+        item.appendChild(createTextElement('modal-booking-room', booking.room));
+
+        const title = typeof booking.title === 'string' && booking.title
+            ? booking.title
+            : 'Встреча';
+        item.appendChild(createTextElement('modal-booking-title', title));
+
+        const user = createTextElement('modal-booking-user', booking.user);
+
+        if (booking.is_mine === true) {
+            const mine = document.createElement('span');
+            mine.className = 'modal-booking-mine';
+            mine.textContent = '· вы';
+            user.appendChild(mine);
+        }
+
+        item.appendChild(user);
+        els.modalBookings.appendChild(item);
+    });
+
+    if (alreadyOpen) {
+        els.closeButton.focus();
         return;
     }
 
-    /* =================================================================
-       4. ГРУППИРОВКА ПО ДАТЕ
-       Строим Map<YYYY-MM-DD, Booking[]>.
-       Порядок внутри дня — тот, что отдал бэкенд
-       (views.py сортирует по start_time, модалка показывает как есть).
-       Невалидные записи (без даты или с плохим форматом) — пропускаем.
-       ================================================================= */
-    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-    const bookingsByDate = new Map();
-
-    bookingsData.forEach(function (booking) {
-        if (!booking || typeof booking.date !== "string" || !DATE_RE.test(booking.date)) {
-            return;
-        }
-
-        if (!bookingsByDate.has(booking.date)) {
-            bookingsByDate.set(booking.date, []);
-        }
-
-        bookingsByDate.get(booking.date).push(booking);
-    });
-
-    /* =================================================================
-       5. СОСТОЯНИЕ (между открытием и закрытием)
-       ================================================================= */
-    let previousFocus = null;            // куда вернуть фокус после закрытия
-    let previousBodyOverflow = "";       // исходный overflow body
-    let previousBodyPaddingRight = "";   // исходный padding-right body
-    let overlayMouseDown = false;        // был ли mousedown на оверлее
-
-    /* =================================================================
-       6. ОБРАБОТЧИКИ НА ДНИ С БРОНЯМИ
-       Дни без броней не кликабельны — незачем открывать пустую модалку.
-       ================================================================= */
-    document.querySelectorAll(".calendar-cell[data-date]").forEach(function (cell) {
-        const dateStr = cell.dataset.date;
-        const dayBookings = bookingsByDate.get(dateStr);
-
-        if (!dayBookings || dayBookings.length === 0) return;
-
-        cell.classList.add("is-clickable");
-        cell.setAttribute("role", "button");
-        cell.setAttribute("tabindex", "0");
-        cell.setAttribute("aria-haspopup", "dialog");
-        cell.setAttribute("aria-controls", "calendar-modal");
-
-        cell.addEventListener("click", function () {
-            openModal(dateStr, dayBookings, cell);
-        });
-
-        cell.addEventListener("keydown", function (event) {
-            // Enter или Space — открыть, как настоящую кнопку
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                openModal(dateStr, dayBookings, cell);
-            }
-        });
-    });
-
-    /* =================================================================
-       7. ХЕЛПЕР: БЕЗОПАСНОЕ СОЗДАНИЕ ЭЛЕМЕНТА С ТЕКСТОМ
-       textContent — единственный способ вставить пользовательские
-       данные без риска XSS. Никакого innerHTML.
-       ================================================================= */
-    function createTextElement(className, text) {
-        const element = document.createElement("div");
-        element.className = className;
-        element.textContent = typeof text === "string" ? text : "";
-        return element;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = scrollbarWidth + 'px';
     }
+    document.body.style.overflow = 'hidden';
 
-    /* =================================================================
-       8. ОТКРЫТИЕ МОДАЛЬНОГО ОКНА
-       ================================================================= */
-    function openModal(dateStr, bookings, trigger) {
-        // Валидируем дату через создание Date.
-        // Date молча принимает "2026-02-30" и превращает в "2026-03-02",
-        // поэтому проверяем, что компоненты не «поплыли».
-        const parts = dateStr.split("-").map(Number);
-        const [year, month, day] = parts;
-        const dateObj = new Date(year, month - 1, day);
+    if (window.lenis) window.lenis.stop();
 
-        if (
-            dateObj.getFullYear() !== year ||
-            dateObj.getMonth() !== month - 1 ||
-            dateObj.getDate() !== day
-        ) {
-            return;
-        }
+    els.modal.classList.add('is-open');
+    els.closeButton.focus();
+}
 
-        // Запоминаем контекст, чтобы вернуть после закрытия
-        previousFocus = trigger;
-        previousBodyOverflow = document.body.style.overflow;
-        previousBodyPaddingRight = document.body.style.paddingRight;
+function closeModal() {
+    if (!els) return;
+    if (!els.modal.classList.contains('is-open')) return;
 
-        // Заголовок: "15 января 2026 г."
-        modalDate.textContent = dateObj.toLocaleDateString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        });
+    els.modal.classList.remove('is-open');
 
-        // Перерисовываем список броней с нуля
-        modalBookings.replaceChildren();
+    document.body.style.overflow = els.previousBodyOverflow;
+    document.body.style.paddingRight = els.previousBodyPaddingRight;
 
-        bookings.forEach(function (booking) {
-            const item = document.createElement("div");
-            item.className = "modal-booking-item";
+    if (window.lenis) window.lenis.start();
 
-            // Время (например, "10:00 — 11:00").
-            // start + " — " + end конкатенируется ДО textContent —
-            // даже если внутри <script>, он будет показан как текст.
-            const start = typeof booking.start === "string" ? booking.start : "";
-            const end = typeof booking.end === "string" ? booking.end : "";
-            item.appendChild(
-                createTextElement("modal-booking-time", start + " — " + end)
-            );
-
-            // Комната
-            item.appendChild(
-                createTextElement("modal-booking-room", booking.room)
-            );
-
-            // Название встречи (фолбэк — "Встреча")
-            const title = typeof booking.title === "string" && booking.title
-                ? booking.title
-                : "Встреча";
-            item.appendChild(
-                createTextElement("modal-booking-title", title)
-            );
-
-            // Пользователь + метка «· вы», если бронь принадлежит текущему
-            const user = createTextElement("modal-booking-user", booking.user);
-
-            if (booking.is_mine === true) {
-                const mine = document.createElement("span");
-                mine.className = "modal-booking-mine";
-                mine.textContent = "· вы";
-                user.appendChild(mine);
-            }
-
-            item.appendChild(user);
-            modalBookings.appendChild(item);
-        });
-
-        // Показ + блокировка скролла + фокус на кнопку закрытия.
-        // Компенсируем исчезновение скроллбара через padding-right,
-        // чтобы интерфейс не «дёргался» вправо при открытии.
-        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-        if (scrollbarWidth > 0) {
-            document.body.style.paddingRight = scrollbarWidth + "px";
-        }
-        document.body.style.overflow = "hidden";
-
-        modal.classList.add("is-open");
-        closeButton.focus();
+    if (els.previousFocus && els.previousFocus.isConnected) {
+        els.previousFocus.focus({ preventScroll: true });
     }
+}
 
-    /* =================================================================
-       9. ЗАКРЫТИЕ МОДАЛЬНОГО ОКНА
-       ================================================================= */
-    function closeModal() {
-        if (!modal.classList.contains("is-open")) return;
+function bindGlobals() {
+    if (bound) return;
+    bound = true;
 
-        modal.classList.remove("is-open");
+    els.closeButton.addEventListener('click', closeModal);
 
-        // Восстанавливаем скролл и компенсацию
-        document.body.style.overflow = previousBodyOverflow;
-        document.body.style.paddingRight = previousBodyPaddingRight;
-
-        // Возврат фокуса на элемент, открывший модалку.
-        // isConnected — чтобы не дёргать уже удалённый узел.
-        if (previousFocus && previousFocus.isConnected) {
-            previousFocus.focus();
-        }
-    }
-
-    /* =================================================================
-       10. ЗАКРЫТИЕ ПО КНОПКЕ ✕
-       ================================================================= */
-    closeButton.addEventListener("click", closeModal);
-
-    /* =================================================================
-       11. ЗАКРЫТИЕ ПО КЛИКУ ВНЕ ОКНА
-       Отслеживаем mousedown, чтобы не закрывать модалку,
-       если пользователь начал выделение текста внутри контента,
-       а отпустил кнопку уже над оверлеем (drag-select).
-       ================================================================= */
-    modal.addEventListener("mousedown", function (event) {
-        overlayMouseDown = (event.target === modal);
+    els.modal.addEventListener('mousedown', (event) => {
+        els.overlayMouseDown = (event.target === els.modal);
     });
 
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal && overlayMouseDown) {
-            closeModal();
-        }
-        overlayMouseDown = false;
+    els.modal.addEventListener('click', (event) => {
+        if (event.target === els.modal && els.overlayMouseDown) closeModal();
+        els.overlayMouseDown = false;
     });
 
-    /* =================================================================
-       12. ESC + FOCUS TRAP
-       Пока модалка открыта, Tab/Shift+Tab циклятся внутри неё.
-       ================================================================= */
-    document.addEventListener("keydown", function (event) {
-        if (!modal.classList.contains("is-open")) return;
+    document.addEventListener('keydown', (event) => {
+        if (!els.modal.classList.contains('is-open')) return;
 
-        // Esc — закрыть
-        if (event.key === "Escape") {
+        if (event.key === 'Escape') {
             event.preventDefault();
             closeModal();
             return;
         }
 
-        if (event.key !== "Tab") return;
+        if (event.key !== 'Tab') return;
 
-        // Собираем все фокусируемые элементы внутри модалки.
-        // tabindex="-1" исключён (это сам modalContent).
-        const focusableElements = modal.querySelectorAll(
+        const focusable = els.modal.querySelectorAll(
             'button:not([disabled]), a[href], input:not([disabled]), ' +
             'select:not([disabled]), textarea:not([disabled]), ' +
             '[tabindex]:not([tabindex="-1"])'
         );
 
-        if (focusableElements.length === 0) {
-            // Крайний случай: фокусируемых детей нет — держим фокус
-            // на modalContent (у него гарантированно есть tabindex="-1").
+        if (!focusable.length) {
             event.preventDefault();
-            modalContent.focus();
+            els.modalContent.focus();
             return;
         }
 
-        const first = focusableElements[0];
-        const last = focusableElements[focusableElements.length - 1];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
 
-        // Shift+Tab на первом — перекидываем на последний
         if (event.shiftKey && document.activeElement === first) {
             event.preventDefault();
             last.focus();
-        }
-        // Tab на последнем — перекидываем на первый
-        else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && document.activeElement === last) {
             event.preventDefault();
             first.focus();
         }
     });
-});
+}
+
+function bindCells() {
+    document.querySelectorAll('.calendar-cell[data-date]').forEach((cell) => {
+        if (cell.dataset.calBound === '1') return;
+
+        const dateStr = cell.dataset.date;
+        const dayBookings = byDate.get(dateStr);
+
+        if (!dayBookings || !dayBookings.length) return;
+
+        cell.dataset.calBound = '1';
+        cell.classList.add('is-clickable');
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-haspopup', 'dialog');
+        cell.setAttribute('aria-controls', 'calendar-modal');
+
+        cell.addEventListener('click', () => openModal(dateStr, dayBookings, cell));
+
+        cell.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openModal(dateStr, dayBookings, cell);
+            }
+        });
+    });
+}
+
+function initCalendar() {
+    const bookingsEl = document.getElementById('bookings-data');
+    const modal = document.getElementById('calendar-modal');
+
+    if (!bookingsEl || !modal) return;
+
+    const modalDate = document.getElementById('modal-date');
+    const modalBookings = document.getElementById('modal-bookings');
+    const closeButton = modal.querySelector('.modal-close');
+    const modalContent = modal.querySelector('.modal-content');
+
+    if (!modalDate || !modalBookings || !closeButton || !modalContent) {
+        console.error('[calendar.js] Не найдены обязательные элементы календаря.');
+        return;
+    }
+
+    /* Защитный ARIA */
+    if (!modal.hasAttribute('role')) modal.setAttribute('role', 'dialog');
+    if (!modal.hasAttribute('aria-modal')) modal.setAttribute('aria-modal', 'true');
+    if (!modal.hasAttribute('aria-labelledby')) modal.setAttribute('aria-labelledby', 'modal-date');
+    if (!closeButton.hasAttribute('aria-label')) closeButton.setAttribute('aria-label', 'Закрыть');
+    if (!modalContent.hasAttribute('tabindex')) modalContent.setAttribute('tabindex', '-1');
+
+    /* Колесо внутри модалки не прокручивает страницу */
+    modal.setAttribute('data-lenis-prevent', 'true');
+
+    els = {
+        modal,
+        modalDate,
+        modalBookings,
+        closeButton,
+        modalContent,
+        previousFocus: null,
+        previousBodyOverflow: '',
+        previousBodyPaddingRight: '',
+        overlayMouseDown: false,
+    };
+
+    byDate = parseBookings(bookingsEl.textContent);
+    bindGlobals();
+    bindCells();
+}
+
+/* ================================================================
+   ПЕРЕЛИСТЫВАНИЕ МЕСЯЦА
+   ================================================================ */
+let monthCtrl = null;
+let monthBusy = false;
+
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/* Страховка: вернуть позицию, если браузер её всё же сдвинул */
+function keepScroll(y) {
+    if (window.lenis && typeof window.lenis.scrollTo === 'function') {
+        window.lenis.scrollTo(y, { immediate: true, force: true });
+    }
+    window.scrollTo(0, y);
+}
+
+/* Месяц из ссылки: по нему определяется направление слайда */
+function monthKey(url) {
+    try {
+        return new URL(url, location.href).searchParams.get('month') || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+/* Навигация обновляется НА МЕСТЕ: узел не удаляется, поэтому
+   фокус и позиция скролла не теряются. Раньше блок заменялся
+   целиком — отсюда сброс скролла. */
+function updateNav(doc) {
+    const freshNav = doc.querySelector('.calendar-page .segmented-nav');
+    const oldNav = document.querySelector('.calendar-page .segmented-nav');
+    if (!freshNav || !oldNav) return;
+
+    const focused = document.activeElement;
+    const focusKey = focused && oldNav.contains(focused)
+        ? focused.getAttribute('aria-label')
+        : null;
+
+    oldNav.innerHTML = freshNav.innerHTML;
+
+    if (focusKey) {
+        const again = Array.from(oldNav.querySelectorAll('a'))
+            .find((a) => a.getAttribute('aria-label') === focusKey);
+        if (again) again.focus({ preventScroll: true });
+    }
+}
+
+async function flipMonth(href, back) {
+    if (monthBusy) return;
+
+    const grid = document.querySelector('.month-calendar');
+    if (!grid) return;
+
+    monthBusy = true;
+    if (monthCtrl) monthCtrl.abort();
+    monthCtrl = new AbortController();
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DUR = 460;
+    const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+    const scrollY = window.scrollY;
+
+    try {
+        /* Сначала сеть — пустого календаря не бывает */
+        const res = await fetch(href, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            signal: monthCtrl.signal,
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const freshGrid = doc.querySelector('.month-calendar');
+        if (!freshGrid) throw new Error('нет сетки');
+
+        updateNav(doc);
+
+        /* Данные для модалки дня */
+        const freshData = doc.getElementById('bookings-data');
+        const dataEl = document.getElementById('bookings-data');
+        if (freshData && dataEl) {
+            dataEl.textContent = freshData.textContent;
+            byDate = parseBookings(freshData.textContent);
+        }
+
+        if (reduce) {
+            grid.innerHTML = freshGrid.innerHTML;
+            bindCells();
+            if (window.lenis) window.lenis.resize();
+            history.replaceState(history.state, '', href);
+            return;
+        }
+
+        /* ---------- СЛАЙД ----------
+           Два месяца лежат рядом в треке шириной 200%.
+           Трек абсолютный: анимация высоты контейнера не пересчитывает
+           ячейки календаря — двигается только transform. */
+        const hBefore = grid.offsetHeight;
+
+        const oldLayer = document.createElement('div');
+        oldLayer.setAttribute('aria-hidden', 'true');
+        while (grid.firstChild) oldLayer.appendChild(grid.firstChild);
+
+        const newLayer = document.createElement('div');
+        newLayer.innerHTML = freshGrid.innerHTML;
+
+        const LAYER = 'flex:0 0 50%;width:50%;min-width:0;';
+        oldLayer.style.cssText = LAYER;
+        newLayer.style.cssText = LAYER;
+
+        const track = document.createElement('div');
+        track.style.cssText =
+            'position:absolute;top:0;left:0;display:flex;align-items:flex-start;' +
+            'width:200%;will-change:transform;';
+
+        if (back) {
+            /* назад: новый слева, старый справа → едем вправо */
+            track.append(newLayer, oldLayer);
+            track.style.transform = 'translate3d(-50%,0,0)';
+        } else {
+            /* вперёд: старый слева, новый справа → едем влево */
+            track.append(oldLayer, newLayer);
+            track.style.transform = 'translate3d(0,0,0)';
+        }
+
+        grid.style.position = 'relative';
+        grid.style.overflow = 'hidden';
+        grid.style.overflowAnchor = 'none';
+        grid.style.height = hBefore + 'px';
+        grid.appendChild(track);
+
+        const hAfter = newLayer.offsetHeight;
+        void grid.offsetHeight;   /* фиксируем стартовое состояние */
+
+        track.style.transition = 'transform ' + DUR + 'ms ' + EASE;
+        grid.style.transition = 'height ' + DUR + 'ms ' + EASE;
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                track.style.transform = back
+                    ? 'translate3d(0,0,0)'
+                    : 'translate3d(-50%,0,0)';
+                grid.style.height = hAfter + 'px';
+            });
+        });
+
+        await wait(DUR + 60);
+        if (!grid.isConnected) return;
+
+        /* Возврат к обычному DOM: высота уже равна hAfter — скачка нет */
+        grid.innerHTML = freshGrid.innerHTML;
+        grid.removeAttribute('style');
+
+        bindCells();
+
+        if (window.lenis) window.lenis.resize();
+
+        if (Math.abs(window.scrollY - scrollY) > 1) keepScroll(scrollY);
+
+        history.replaceState(history.state, '', href);
+    } catch (err) {
+        grid.querySelectorAll('div[style*="200%"]').forEach((n) => n.remove());
+        grid.removeAttribute('style');
+
+        if (err.name !== 'AbortError') {
+            window.location.href = href;
+        }
+    } finally {
+        monthBusy = false;
+    }
+}
+
+let navBound = false;
+
+function initMonthNav() {
+    if (navBound) return;
+    if (!document.querySelector('.month-calendar')) return;
+    navBound = true;
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest(NAV_SELECTOR);
+        if (!link) return;
+        if (link.getAttribute('aria-disabled') === 'true') return;
+
+        event.preventDefault();
+
+        const href = link.getAttribute('href');
+        if (!href) return;
+
+        /* Направление: сравниваем месяц в ссылке с текущим */
+        const target = monthKey(href);
+        const current = monthKey(location.href);
+
+        let back;
+        if (target && current && target !== current) {
+            back = target < current;
+        } else {
+            back = /предыдущ|prev/i.test(link.getAttribute('aria-label') || '');
+        }
+
+        flipMonth(href, back);
+    });
+}
+
+function boot() {
+    initCalendar();
+    initMonthNav();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+} else {
+    boot();
+}

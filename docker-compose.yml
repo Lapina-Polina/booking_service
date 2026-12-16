@@ -42,6 +42,26 @@ services:
       db:
         condition: service_healthy
 
+  # Планировщик напоминаний: раз в минуту дёргает management-команду.
+  # Отдельный контейнер нужен потому, что gunicorn не умеет работать по расписанию,
+  # а ставить cron в slim-образ ради одной команды смысла нет.
+  reminders:
+    build: .
+    restart: unless-stopped
+    command: >
+      sh -c "while true; do
+               python manage.py send_reminders;
+               sleep 60;
+             done"
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      # Ждём, пока web поднимется: к этому моменту миграции уже применены
+      web:
+        condition: service_healthy
+
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped

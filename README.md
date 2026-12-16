@@ -197,7 +197,7 @@ booking_service/
 │   │   ├── room_views.py
 │   │   └── utils.py
 │   │
-│   ├── tests/                      # 77 тестов
+│   ├── tests/                      # 80 тестов
 │   │   ├── test_api.py
 │   │   ├── test_api_drf.py
 │   │   ├── test_calendar.py
@@ -285,7 +285,7 @@ Email отправляется только после `transaction.on_commit`. 
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/USERNAME/core-booking.git && cd core-booking
+git clone https://github.com/Lapina-Polina/core-booking.git && cd core-booking
 cp .env.example .env
 docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
@@ -309,7 +309,7 @@ docker compose exec web python manage.py loaddata rooms.json
 ### 1. Клонирование и настройка
 
 ```bash
-git clone https://github.com/USERNAME/core-booking.git
+git clone https://github.com/Lapina-Polina/core-booking.git
 cd core-booking
 cp .env.example .env
 ```
@@ -458,7 +458,7 @@ curl http://localhost/api/bookings/ \
 
 ## Тестирование
 
-Проект содержит **77 тестовых методов** в `bookings/tests/`. Покрытие:
+Проект содержит **80 тестовых методов** в `bookings/tests/`. Покрытие:
 
 | Область | Что проверяется |
 |---|---|
@@ -486,7 +486,7 @@ docker compose run --rm web python manage.py test bookings.tests -v 2
 Ожидаемый результат:
 
 ```text
-Ran 77 tests
+Ran 80 tests
 OK
 ```
 
@@ -499,7 +499,7 @@ python manage.py test bookings.tests
 Ожидаемый результат:
 
 ```text
-Ran 77 tests
+Ran 80 tests
 OK (skipped=2)
 ```
 

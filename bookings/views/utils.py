@@ -34,7 +34,7 @@ def attach_validation_error(form, exc):
     if hasattr(exc, "message_dict"):
         for field, errors in exc.message_dict.items():
             # "__all__" от Django = «ошибка всей формы», а не поля.
-            target = None if field == "__all__" else field
+            target = None if field == "__all__" or field not in form.fields else field
             for message in errors:
                 form.add_error(target, message)
     else:

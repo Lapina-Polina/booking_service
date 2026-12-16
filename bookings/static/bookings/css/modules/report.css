@@ -1,40 +1,113 @@
 /* ================================================================
-   report.css — страница аналитики
+   CORE — АНАЛИТИКА
    ================================================================ */
 
 .report-header {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 32px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
 }
-.report-header__main { flex: 1 1 280px; min-width: 0; }
 
+.report-header__main { flex: 1 1 auto; min-width: 0; }
+
+/* Заголовок — тот же кегль, что у h1 на странице календаря
+   (.calendar-page h1): clamp(28px, 3.4vw, 38px).
+   Раньше стояло clamp(24px, 3vw, 32px) — отсюда «шрифт меньше».
+   nowrap держит «Статистика использования» в одну строку:
+   при 38 px это ~400 px, места в шапке хватает. */
 .report-title {
-    font-size: clamp(28px, 4vw, 38px);
-    line-height: 1.15;
-    letter-spacing: -0.035em;
-    margin-bottom: 8px;
+    margin-bottom: var(--s-2);
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.4vw, 38px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
 }
-.report-sub { color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
-.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
-/* Карточка без внутренних отступов — таблица прижата к краям */
-.card--flush { padding: 0; overflow: hidden; }
+.report-sub {
+    font-size: var(--t-md);
+    line-height: 1.55;
+    color: var(--ink-muted);
+}
 
-/* Отступы первой и последней колонки, чтобы текст не лип к рамке */
+.report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+/* Карточка отчёта сама является скролл-контейнером: иначе
+   position: sticky у шапки таблицы не срабатывает вообще
+   (overflow-x: auto вычисляет overflow-y в auto, а без
+   ограничения по высоте вертикального скролла нет). */
+.card--flush {
+    padding: 0;
+    overflow: auto;
+    max-height: calc(100dvh - var(--header-h) - var(--s-8));
+    overscroll-behavior: contain;
+}
+
 .report-table th:first-child,
 .report-table td:first-child { padding-left: clamp(16px, 3vw, 24px); }
 .report-table th:last-child,
 .report-table td:last-child { padding-right: clamp(16px, 3vw, 24px); }
 
-.report-empty { padding: 48px 24px; text-align: center; color: var(--ink-muted); }
+/* цифры не «пляшут» по ширине */
+.report-table td,
+.report-table th { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report-table td:first-child,
+.report-table th:first-child { white-space: normal; }
 
-@media (max-width: 640px) {
+/* шапка держится внутри скролл-контейнера: отсчёт идёт от его
+   собственного края, поэтому top: 0, а не высота шапки сайта */
+.report-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background: var(--surface-solid);
+    box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.report-empty {
+    padding: var(--s-9) var(--s-6);
+    text-align: center;
+    color: var(--ink-muted);
+}
+
+@media (max-width: 768px) {
     .report-header { flex-direction: column; align-items: stretch; }
+    /* на узком экране одна строка не влезает — разрешаем перенос */
+    .report-title { white-space: normal; }
     .report-actions { width: 100%; }
-    .report-actions .btn { flex: 1 1 auto; }
-    .report-empty { padding: 32px 16px; }
+    .report-actions .btn { flex: 0 1 auto; }
+    .report-empty { padding: var(--s-7) var(--s-4); }
+    .card--flush { max-height: none; }
+}
+
+/* ---------- печать отчёта ---------- */
+@media print {
+    .report-table thead th {
+        position: static;
+        box-shadow: none;
+        background: #fff;
+        color: #000;
+    }
+    .card--flush {
+        max-height: none;
+        overflow: visible;
+        border: none;
+    }
+    .report-actions,
+    .vk-header,
+    .site-footer,
+    .scroll-progress { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { border-color: #ccc; box-shadow: none; }
+    .report-table td,
+    .report-table th { color: #000; border-color: #ccc; }
 }

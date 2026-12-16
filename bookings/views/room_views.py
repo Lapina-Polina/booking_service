@@ -24,6 +24,7 @@ from bookings.selectors.booking_selectors import (
     get_busy_slots_for_api,
 )
 from bookings.selectors.room_selectors import get_filtered_rooms
+from bookings.selectors.dayrail_selectors import get_dayrail_context
 from bookings.services.availability_service import is_fully_booked
 from bookings.services.booking_service import create_booking
 from bookings.views.utils import attach_validation_error
@@ -207,6 +208,11 @@ def room_list(request):
         "prev_date": prev_date.strftime("%Y-%m-%d") if prev_date else None,
         "next_date": next_date.strftime("%Y-%m-%d") if next_date else None,
     }
+    # Блок «Сегодня»: общая занятость по всем комнатам, независимо от
+    # фильтров каталога — это статус, а не результат поиска.
+    context.update(
+        get_dayrail_context(filter_date, user=request.user, bookings=all_bookings)
+    )
     return render(request, "bookings/room_list.html", context)
 
 

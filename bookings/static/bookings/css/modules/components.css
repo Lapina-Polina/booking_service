@@ -1,139 +1,854 @@
-.btn, .btn-outline, .btn-action, .search-actions .btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; font-size: 14px; font-weight: 500; border-radius: var(--r-pill); text-decoration: none; cursor: pointer; border: none; transition: all 0.3s var(--ease-premium); }
-.btn { background: var(--accent); color: var(--accent-on); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
-.btn:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
-.btn-outline { background: transparent; color: var(--ink-muted); border: 1px solid var(--line-strong); box-shadow: none; }
-.btn-outline:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--ink-subtle); }
-.btn-reset-filters { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 20px; font-size: 14px; font-weight: 500; color: var(--ink-muted); background: transparent; border: none; transition: color 0.2s; text-decoration: none; }
-.btn-reset-filters:hover { color: var(--ink); }
-.card { background: var(--surface-solid); border-radius: var(--r-lg); padding: clamp(24px, 4vw, 40px); margin-bottom: 48px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); width: 100%; }
-.form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 0; }
-.flex-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px; margin-bottom: 28px; }
-.input-field, select, input[type="text"], .custom-select-trigger { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); font-size: 15px; color: var(--ink); background: var(--surface-input); transition: all 0.2s var(--ease-premium); }
-.input-field:focus, .custom-select-trigger:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); outline: none; }
-.card:has(.search-form) { position: relative; z-index: var(--z-sticky); overflow: visible; }
-.search-form { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; grid-template-rows: auto auto; gap: 14px; width: 100%; align-items: end; position: relative; z-index: var(--z-dropdown); }
-.search-actions { grid-column: 5; grid-row: 1; display: flex; gap: 10px; margin-bottom: 2px; }
-.amenity-filter-group { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
-.custom-select-wrapper { position: relative; width: 100%; z-index: var(--z-dropdown); }
-.custom-select-wrapper.open { z-index: calc(var(--z-dropdown) + 1); }
-.custom-select-trigger { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-.custom-options { position: absolute; top: 100%; left: 0; right: 0; margin-top: 8px; background: var(--surface-solid); border-radius: var(--r-md); border: 1px solid var(--line); box-shadow: var(--shadow-md); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.2s var(--ease-premium); z-index: var(--z-dropdown); width: 100%; max-height: 220px; overflow-y: auto; padding: 6px; }
-.custom-select-wrapper.open .custom-options { opacity: 1; visibility: visible; transform: translateY(0); }
-.custom-option { padding: 12px 16px; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); color: var(--ink-muted); }
-.custom-option:hover, .custom-option.selected { background: var(--surface-hover); color: var(--ink); font-weight: 500; }
-.amenity-chips-wrapper { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.amenity-chip input[type="checkbox"] { display: none; }
-.amenity-chip span { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink-muted); font-size: 13px; cursor: pointer; transition: all 0.2s; }
-.amenity-chip input:checked + span { background: var(--ink); color: var(--bg-base); border-color: var(--ink); }
-.rooms-grid { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 24px; padding-bottom: 24px; margin-top: 24px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.rooms-grid::-webkit-scrollbar { display: none; }
-.room-card { scroll-snap-align: start; flex: 0 0 calc(33.333% - 16px); min-width: 320px; background: var(--surface-solid); border-radius: var(--r-lg); border: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; transition: transform 0.4s var(--ease-premium), box-shadow 0.4s ease; }
-.room-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
-.room-card::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease; background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--spotlight-color), transparent 40%); pointer-events: none; z-index: 0; }
-.room-card:hover::before { opacity: 1; }
-.room-card > * { position: relative; z-index: 1; }
-.room-image-placeholder { width: 100%; height: 220px; background: var(--surface-sunken); overflow: hidden; flex-shrink: 0; }
-.room-image-placeholder img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-premium); }
-.room-card:hover .room-image-placeholder img { transform: scale(1.04); }
-.room-content { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
-.room-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 12px; }
-.room-name { font-size: 22px; font-weight: 600; font-family: var(--font-display); letter-spacing: -0.02em; }
-.room-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); border: 1px solid transparent; font-size: 10px; font-weight: 600; text-transform: uppercase; flex-shrink: 0; }
-.room-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.badge-free { background: var(--surface-solid); color: var(--ink); border: 1px solid var(--line); }
-.badge-busy { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }
-.room-info { font-size: 13px; color: var(--ink-subtle); margin-bottom: 6px; }
-.room-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.6; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.room-amenities { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 24px; }
-.amenity-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--ink-muted); background: var(--surface-hover); padding: 4px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); }
-.room-card .btn-outline { width: 100%; margin-top: auto; background: transparent; color: var(--ink); border: 1px solid var(--line-strong); box-shadow: none; border-radius: var(--r-md); height: 44px; font-weight: 500; transition: all 0.3s var(--ease-premium); }
-.room-card .btn-outline:hover { background: var(--surface-hover); border-color: var(--ink); transform: translateY(-1px); }
-.how-it-works-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 120px; }
-.step-card { background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; transition: all 0.3s var(--ease-premium); }
-.step-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-md); }
-.step-number { width: 44px; height: 44px; background: var(--surface-hover); color: var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; margin-bottom: 24px; border: 1px solid var(--line-strong); transition: all 0.3s ease; }
-.auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 200px); padding: 40px 20px; }
-.auth-card { width: 100%; max-width: 420px; padding: 48px; background: var(--surface-solid); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-md); }
-.input-with-icon { position: relative; display: flex; align-items: center; }
-.input-with-icon > svg { position: absolute; left: 16px; width: 20px; height: 20px; color: var(--ink-subtle); pointer-events: none; z-index: 2; }
-.input-with-icon .input-field { width: 100%; height: 52px; padding: 0 16px 0 48px; border: 1px solid var(--line-strong); border-radius: var(--r-md); font-size: 15px; color: var(--ink); background: var(--surface-input); outline: none; box-shadow: none; transition: border-color 0.2s, box-shadow 0.2s; }
-.input-with-icon .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-.toggle-password { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px; color: var(--ink-muted); z-index: 5; }
-.toggle-password svg { width: 20px; height: 20px; stroke: currentColor; }
-.toggle-password * { pointer-events: none; }
-.auth-link, a[href*="password_reset"], a[href*="register"] { color: var(--accent); text-decoration: none; font-weight: 500; transition: color 0.2s; }
-.auth-link:hover, a[href*="password_reset"]:hover, a[href*="register"]:hover { color: var(--accent-hover); text-decoration: underline; }
-
-/* Кнопка отправки формы бронирования */
-.booking-form button[type="submit"] {
-    display: flex; width: 100%; max-width: 320px; margin: 40px auto 0;
-    height: 48px; padding: 0 32px; font-size: 15px; font-weight: 500;
-    border-radius: 10px;
-    background: var(--accent); color: var(--accent-on);
-    border: none; transition: all 0.3s var(--ease-premium);
-    justify-content: center; align-items: center;
-}
-.booking-form button[type="submit"]:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
-
-/* Фокус: мышь — без рамки, клавиатура — с рамкой (см. ui.css) */
-input:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible), button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
-input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active { -webkit-box-shadow: 0 0 0 1000px var(--surface-input) inset !important; -webkit-text-fill-color: var(--ink) !important; caret-color: var(--ink) !important; transition: background-color 5000s ease-in-out 0s !important; }
-* { -webkit-tap-highlight-color: transparent; }
-.rooms-grid:has(.empty-rooms) { display: block; overflow-x: hidden; }
-.empty-rooms { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 80px 24px; margin: 0 auto; }
-.premium-empty-icon { margin: 0 auto 24px; }
-.empty-rooms h3 { text-align: center; margin-bottom: 8px; }
-.empty-rooms p { text-align: center; max-width: 400px; margin: 0 auto 24px; }
-.empty-rooms .btn { margin: 0 auto; }
+/* ================================================================
+   CORE — КОМПОНЕНТЫ
+   Кнопки, поля, карточки, поиск, селекты, чипы, комнаты, шаги.
+   ================================================================ */
 
 /* ================================================================
-   09. ОШИБКИ ПОЛЕЙ И СОСТОЯНИЕ ОТПРАВКИ
-   Раньше .field-error и .has-error не имели стилей вообще:
-   текст ошибки выводился обычным чёрным цветом.
+   КНОПКИ
    ================================================================ */
-.form-group.has-error .input-field,
-.form-group.has-error .custom-select-trigger,
-.time-picker-col.has-error #start-picker,
-.time-picker-col.has-error #end-picker {
-    border-color: var(--danger-line);
-    box-shadow: 0 0 0 4px var(--danger-soft);
+.btn,
+.btn-outline,
+.btn-action,
+.btn--ghost,
+.btn-reset-filters,
+.search-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 10px var(--s-6);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    font-family: inherit;
+    font-size: var(--t-md);
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-base) var(--ease-premium),
+                border-color var(--dur-base) var(--ease-premium),
+                color var(--dur-base) var(--ease-premium);
 }
 
-.field-error {
-    display: block;
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--danger);
+.btn {
+    position: relative;
+    background: var(--accent);
+    color: var(--accent-on);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+}
+@media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+        background: var(--accent-hover);
+        box-shadow: 0 12px 30px -16px var(--accent-glow),
+                    0 1px 0 rgba(255, 255, 255, 0.22) inset;
+    }
+}
+.btn:active { background: var(--accent-hover); }
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.7;
+    pointer-events: none;
 }
 
-.field-error--center { text-align: center; }
-
-.btn-spinner {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin-right: 8px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    vertical-align: -3px;
-    animation: btnSpin 0.7s linear infinite;
+.btn-outline,
+.btn--ghost,
+.btn-action,
+.btn-reset-filters {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink-muted);
+    box-shadow: none;
+    transform: none;
+    transition: color var(--dur-fast) var(--ease-premium);
 }
 
-@keyframes btnSpin {
-    to { transform: rotate(360deg); }
-}
-
-.btn[disabled] { cursor: progress; }
-
-/* Выделенный пункт кастомного селекта при навигации с клавиатуры */
-.custom-option.is-highlighted {
-    background: var(--surface-hover);
+.btn-outline:hover,
+.btn--ghost:hover,
+.btn-action:hover,
+.btn-reset-filters:hover {
+    background: transparent;
+    border-color: transparent;
     color: var(--ink);
 }
 
+.btn--danger {
+    background: var(--danger);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: none;
+}
+.btn--danger:hover { background: var(--danger-hover); }
+
+.btn--sm { min-height: 34px; padding: 6px var(--s-4); font-size: var(--t-sm); }
+.btn--block { width: 100%; }
+.btn--icon { width: 36px; height: 36px; padding: 0; }
+
+.btn-reset-filters { padding: 0 var(--s-4); }
+
+/* спиннер */
+.btn-spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-right: var(--s-2);
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: btnSpin 0.7s linear infinite;
+}
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}
+
+/* ================================================================
+   ПОЛЯ
+   ================================================================ */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+}
+
+.form-group label { margin-bottom: 0; }
+
+.input-field,
+select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+textarea,
+.custom-select-trigger {
+    width: 100%;
+    height: 48px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-input);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: var(--t-base);
+    transition: border-color var(--dur-fast) var(--ease-premium),
+                box-shadow var(--dur-fast) var(--ease-premium),
+                background-color var(--dur-fast) var(--ease-premium);
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: var(--s-9);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%239A9CA3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--s-4) center;
+    background-size: 12px 8px;
+    cursor: pointer;
+}
+
+textarea {
+    height: auto;
+    min-height: 96px;
+    padding: var(--s-3) var(--s-4);
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.input-field::placeholder,
+textarea::placeholder { color: var(--ink-faint); opacity: 1; }
+
+.input-field:hover,
+select:hover,
+.custom-select-trigger:hover { border-color: var(--ink-faint); }
+
+.input-field:focus,
+select:focus,
+textarea:focus,
+.custom-select-trigger:focus-within {
+    border-color: var(--accent-line);
+    box-shadow: var(--focus-ring);
+    outline: none;
+}
+
+/* фокус должен побеждать состояние ошибки */
+.form-group.has-error .input-field:focus,
+.form-group.has-error select:focus,
+.form-group.has-error textarea:focus {
+    border-color: var(--accent-line);
+    box-shadow: var(--focus-ring);
+}
+
+/* сетка полей */
+.flex-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--s-5);
+    margin-bottom: var(--s-6);
+}
+
+/* автозаполнение */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-input) inset !important;
+    -webkit-text-fill-color: var(--ink) !important;
+    caret-color: var(--ink) !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* ================================================================
+   КАРТОЧКА
+   ================================================================ */
+.card {
+    width: 100%;
+    padding: clamp(28px, 3.6vw, var(--s-9));
+    margin-bottom: var(--s-8);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-solid);
+    box-shadow: var(--highlight-top);
+}
+
+/* Таблицы внутри карточки скроллятся, но карточка поиска — нет:
+   иначе обрезается выпадающий список селекта. */
+.card:not(.card--search) { overflow-x: auto; }
+
+.card--search,
+.card:has(.search-form) {
+    position: relative;
+    z-index: var(--z-sticky);
+    overflow: visible;
+}
+
+.card__title,
+.card-title {
+    margin: 0 0 var(--s-5);
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.card-title--flush { margin-bottom: 0; }
+
+.card__head,
+.card-head { margin-bottom: var(--s-5); }
+.card__head .card__title { margin-bottom: var(--s-1); }
+
+.card table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.card th {
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--ink-subtle);
+}
+
+.card td {
+    padding: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-md);
+    color: var(--ink);
+    vertical-align: middle;
+}
+
+.card tbody tr { transition: background-color var(--dur-fast) var(--ease-premium); }
+@media (hover: hover) {
+    .card tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+}
+.card tbody tr:last-child td { border-bottom: none; }
+
+/* ================================================================
+   ПОИСК
+   ================================================================ */
+.search-form {
+    position: relative;
+    z-index: var(--z-dropdown);
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr 1fr auto;
+    grid-template-rows: auto auto;
+    gap: var(--s-4);
+    width: 100%;
+    align-items: end;
+}
+
+.search-actions {
+    grid-column: 5;
+    grid-row: 1;
+    display: flex;
+    gap: var(--s-2);
+}
+
+.amenity-filter-group {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+/* ================================================================
+   КАСТОМНЫЙ СЕЛЕКТ
+   ================================================================ */
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+    z-index: var(--z-dropdown);
+}
+.custom-select-wrapper.open { z-index: calc(var(--z-dropdown) + 1); }
+
+.custom-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    cursor: pointer;
+}
+
+.custom-options {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 220px;
+    padding: var(--s-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity var(--dur-fast) var(--ease-premium),
+                transform var(--dur-fast) var(--ease-premium),
+                visibility var(--dur-fast);
+    z-index: var(--z-dropdown);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .custom-options {
+        background: rgba(14, 15, 18, 0.82);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+}
+
+.custom-select-wrapper.open .custom-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.custom-option {
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-sm);
+    font-size: var(--t-md);
+    color: var(--ink-muted);
+    cursor: pointer;
+}
+.custom-option:hover,
+.custom-option.is-highlighted {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink);
+}
+.custom-option.selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 500;
+}
 .custom-option[aria-disabled="true"] {
     opacity: 0.35;
     pointer-events: none;
 }
+
+/* ================================================================
+   ЧИПЫ ОБОРУДОВАНИЯ
+   ================================================================ */
+.amenity-chips-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.amenity-chip input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.amenity-chip span {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-premium),
+                background-color var(--dur-fast) var(--ease-premium),
+                color var(--dur-fast) var(--ease-premium);
+}
+.amenity-chip span:hover { border-color: var(--ink-faint); color: var(--ink); }
+
+.amenity-chip input:checked + span {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent);
+}
+
+.amenity-chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ================================================================
+   КОМНАТЫ
+   ================================================================ */
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+    margin-top: var(--s-8);
+}
+
+.rooms-grid:has(.empty-rooms) { display: block; }
+
+.room-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-solid);
+    transition: border-color var(--dur-base) var(--ease-premium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .room-card:hover { border-color: var(--line-strong); }
+}
+
+.room-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.09),
+        transparent 64%
+    );
+    transition: opacity var(--dur-base) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    .room-card:hover::before { opacity: 1; }
+}
+.room-card > * { position: relative; z-index: 1; }
+
+.room-image-placeholder {
+    width: 100%;
+    height: 200px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--surface-sunken);
+}
+.room-image-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.room-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: var(--s-6);
+}
+
+.room-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-2);
+}
+
+.room-name {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    flex-shrink: 0;
+    padding: 3px var(--s-2);
+    border: 1px solid transparent;
+    border-radius: var(--r-xs);
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.room-badge::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge-free {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink-muted);
+}
+.badge-busy {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.room-info {
+    margin-bottom: var(--s-1);
+    font-size: var(--t-sm);
+    color: var(--ink-subtle);
+}
+
+.room-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: var(--s-4);
+    font-size: var(--t-md);
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+.room-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    margin-top: auto;
+    margin-bottom: var(--s-4);
+}
+
+.amenity-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--ink-subtle);
+    font-size: var(--t-2xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Кнопка в карточке комнаты — рамка и вид задаются здесь,
+   и больше нигде: раньше нижний блок «СТОП» отбирал border-color
+   и CTA оставалась без рамки. */
+.room-card .btn-outline,
+.room-card .btn-book-room {
+    width: 100%;
+    min-height: 40px;
+    margin-top: auto;
+    border-radius: var(--r-md);
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--t-sm);
+}
+
+.room-card .btn-outline:hover,
+.room-card .btn-book-room:hover {
+    border-color: var(--ink-muted);
+    color: var(--ink);
+    background: transparent;
+}
+
+.empty-rooms {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: var(--s-11) var(--s-6);
+    text-align: center;
+}
+.empty-rooms h3 { margin-bottom: var(--s-2); }
+.empty-rooms p {
+    max-width: 42ch;
+    margin: 0 auto var(--s-6);
+    color: var(--ink-muted);
+    font-size: var(--t-md);
+}
+.empty-rooms .btn { margin: 0 auto; }
+.empty-rooms__action { margin-top: var(--s-4); }
+
+/* ================================================================
+   ШАГ-КАРТОЧКИ
+   ================================================================ */
+.how-it-works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+}
+
+.step-card {
+    padding: var(--s-8);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: transparent;
+    transition: border-color var(--dur-base) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    .step-card:hover { border-color: var(--line-strong); }
+}
+
+.step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: var(--s-5);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-hover);
+    color: var(--ink);
+    font-size: var(--t-md);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================
+   КНОПКА ОТПРАВКИ
+   ================================================================ */
+.btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--s-6);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: var(--accent);
+    color: var(--accent-on);
+    font-family: inherit;
+    font-size: var(--t-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-base) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    .btn-submit:hover { background: var(--accent-hover); }
+}
+
+.booking-form button[type="submit"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin: var(--s-7) 0 0;
+    padding: 0 var(--s-7);
+    border: none;
+    border-radius: var(--r-md);
+    background: var(--accent);
+    color: var(--accent-on);
+    font-family: inherit;
+    font-size: var(--t-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-base) var(--ease-premium),
+                box-shadow var(--dur-base) var(--ease-premium);
+}
+@media (hover: hover) and (pointer: fine) {
+    .booking-form button[type="submit"]:hover {
+        background: var(--accent-hover);
+        box-shadow: 0 12px 30px -16px var(--accent-glow);
+    }
+}
+
+.booking-submit {
+    width: 100%;
+    min-height: 48px;
+    margin-top: var(--s-6);
+    font-size: var(--t-md);
+}
+
+/* ================================================================
+   РАСПИСАНИЕ
+   ================================================================ */
+.schedule-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+}
+
+.schedule-header-row h2 { margin: 0; }
+
+.schedule-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.schedule-table-wrapper table {
+    width: 100%;
+    min-width: 640px;
+}
+
+.time-scroll-col {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.time-error-group { position: relative; }
+
+.form-group.has-error .input-field,
+.form-group.has-error select,
+.form-group.has-error input,
+.form-group.has-error textarea,
+.form-group.has-error .custom-select-trigger,
+.time-picker-col.has-error #start-picker,
+.time-picker-col.has-error #end-picker {
+    border-color: var(--danger-line);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.field-error {
+    display: block;
+    margin-top: var(--s-1);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+    color: var(--danger);
+}
+.field-error--center { text-align: center; }
+.field-error--after { margin-top: var(--s-2); }
+
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) { outline: none; }
+
+/* ================================================================
+   ЕДИНЫЙ ТЕКСТОВЫЙ ВИД .btn-outline
+   ================================================================ */
+.hero-actions .btn-outline,
+.btn.btn-outline,
+.btn-outline.btn-book-room,
+.segmented-nav__action {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--ink-muted);
+    transform: none;
+    transition: color 140ms linear;
+}
+
+.hero-actions .btn-outline:hover,
+.btn.btn-outline:hover,
+.btn-outline.btn-book-room:hover,
+.segmented-nav__action:hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    transform: none;
+}
+
+/* ================================================================
+   ГАШЕНИЕ JS-ПЕРЕМЕННЫХ НА ТЕКСТОВЫХ КНОПКАХ
+   :where() даёт специфичность 0 — переменные обнуляются, но
+   border-color и box-shadow кнопок больше не отбираются.
+   ================================================================ */
+:where(.hero-actions .btn-outline,
+       .btn.btn-outline,
+       .btn-outline.btn-book-room,
+       .segmented-nav__action,
+       .btn-reset-filters,
+       .btn-cal-nav) {
+    --mx: 0px;
+    --my: 0px;
+    --x: 0px;
+    --y: 0px;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+    --glow-x: 50%;
+    --glow-y: 50%;
+    --spot-x: 50%;
+    --spot-y: 50%;
+}
+
+:where(.hero-actions .btn-outline,
+       .btn.btn-outline,
+       .segmented-nav__action,
+       .btn-reset-filters,
+       .btn-cal-nav)::before,
+:where(.hero-actions .btn-outline,
+       .btn.btn-outline,
+       .segmented-nav__action,
+       .btn-reset-filters,
+       .btn-cal-nav)::after {
+    content: none;
+    display: none;
+}
+
+/* ================================================================
+   УТИЛИТЫ
+   ================================================================ */
+.form-hidden { display: none; }
+.cell-nowrap { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cell-muted { color: var(--ink-muted); font-size: var(--t-sm); }
+.cell-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+.cancel-form { display: flex; margin: 0; }
