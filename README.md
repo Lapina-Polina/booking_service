@@ -80,7 +80,7 @@ EXCLUDE USING gist (
 Статистика загрузки комнат за месяц · экспорт CSV (`utf-8-sig`, `;`) — открывается в русском Excel без настройки.
 
 **Дополнительно**
-Авторизация и регистрация · роли (staff) · REST API + JWT · throttling (`/api/token/` — 5/мин) · OpenAPI и Swagger UI · `/healthz/` для Docker · ссылка «добавить в Google Calendar» · админка Django.
+Авторизация и регистрация · роли (staff) · REST API + JWT · throttling (веб-логин — 5 попыток / 5 мин, `/api/token/` — 5/мин) · OpenAPI и Swagger UI · `/healthz/` для Docker · ссылка «добавить в Google Calendar» · админка Django.
 
 ---
 
@@ -191,7 +191,7 @@ booking_service/
 │   ├── services/             # запись: booking_service, availability_service
 │   ├── views/                # HTTP: room, booking, calendar, report, auth, health
 │   ├── management/commands/  # send_reminders, demo_race
-│   ├── tests/                # 80 тестов
+│   ├── tests/                # 81 тест
 │   ├── migrations/           # 0001–0009
 │   ├── models.py             # Room, Booking, Amenity — все правила в Booking.clean()
 │   ├── forms.py · signals.py · admin.py · urls.py
@@ -304,14 +304,14 @@ curl http://localhost/api/bookings/ -H "Authorization: Bearer <ACCESS_TOKEN>"
 
 ## Тестирование
 
-80 тестов в `bookings/tests/`. На PostgreSQL:
+81 тест в `bookings/tests/`. На PostgreSQL:
 
 ```bash
 docker compose run --rm web python manage.py test bookings.tests -v 2
 ```
 
 ```
-Ran 80 tests in 59s
+Ran 81 tests in 58s
 OK
 ```
 
@@ -333,7 +333,7 @@ OK
 
 - Сессионная аутентификация (web) и JWT (API: access 1 ч, refresh 7 дней).
 - CSRF-защита форм, чужой объект → 404.
-- Throttling: логин 5/мин/IP, аноним 30/мин, пользователь 120/мин.
+- Throttling: веб-логин — 5 неудачных попыток за 5 мин на IP (`X-Forwarded-For`), `/api/token/` — 5/мин, аноним 30/мин, авторизованный 120/мин.
 - Секреты только через env, `.env` не коммитится; при `DEBUG=0` плейсхолдеры и короткий `SECRET_KEY` считаются ошибкой конфигурации.
 - Минимальные привилегии БД: приложение работает под `booking`, не под `postgres`.
 - Пароли — стандартный хешер Django. Приватность: чужие названия встреч → «Занято».
@@ -346,6 +346,9 @@ OK
 - Напоминания требуют внешнего планировщика (cron / systemd timer, раз в 15 минут).
 - Google Calendar — только предзаполнение события, двусторонней синхронизации нет.
 - `ExclusionConstraint` и `btree_gist` — только PostgreSQL; на SQLite действует прикладная проверка.
+- Троттлинг считается по IP: за общим прокси или NAT несколько клиентов делят один лимит.
+- Счётчики лимитов лежат в `FileBasedCache` (локальный диск); при нескольких инстансах приложения нужен общий бэкенд, например Redis.
+- `/admin/` и `/api/docs/` открыты на стандартных путях; для публичного продакшена их стоит ограничить.
 - Отчётная агрегация в Python: при десятках тысяч строк стоит `iterator(chunk_size=...)`.
 
 ---
