@@ -799,13 +799,13 @@ h1.page-head {
     line-height: 1.15;
     letter-spacing: -0.02em;
     font-weight: 500;
-    margin: 0 0 var(--s-2) !important;
+    margin: 0 0 var(--s-2);
     max-width: none;
     white-space: normal;
 }
 p.page-head__sub {
     max-width: 60ch;
-    margin: 0 !important;
+    margin: 0;
     font-size: clamp(15px, 1.3vw, 17px);
     line-height: 1.6;
     color: var(--ink-muted);
