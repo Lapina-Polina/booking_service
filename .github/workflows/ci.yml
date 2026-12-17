@@ -54,4 +54,20 @@ jobs:
         run: python manage.py check
 
       - name: Тесты
-        run: python manage.py test bookings.tests -v 2
+        run: |
+          set -o pipefail
+          python manage.py test bookings.tests -v 2 | tee /tmp/tests.log
+
+      - name: Тесты действительно выполнились
+        run: |
+          grep -qE '^Ran [1-9][0-9]* tests' /tmp/tests.log || {
+            echo "::error::Тесты не запустились или их нуль — см. лог шага «Тесты»"
+            tail -30 /tmp/tests.log
+            exit 1
+          }
+          grep -qx 'OK' /tmp/tests.log || {
+            echo "::error::Тесты не завершились с OK"
+            tail -30 /tmp/tests.log
+            exit 1
+          }
+          echo "Тестов выполнено: $(grep -oE '^Ran [0-9]+' /tmp/tests.log)"
