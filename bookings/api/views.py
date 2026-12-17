@@ -99,6 +99,11 @@ class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
 
+    # Базовый queryset нужен drf-spectacular: по нему выводится модель
+    # и тип path-параметра id. В рантайме используется get_queryset() ниже —
+    # там ограничение по правам (staff видит все, остальные только свои).
+    queryset = Booking.objects.all()
+
     def get_queryset(self):
         qs = Booking.objects.select_related('room', 'user')
         if self.request.user.is_staff:
