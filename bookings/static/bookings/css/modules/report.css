@@ -13,21 +13,6 @@
 
 .report-header__main { flex: 1 1 auto; min-width: 0; }
 
-/* Заголовок — тот же кегль, что у h1 на странице календаря
-   (.calendar-page h1): clamp(28px, 3.4vw, 38px).
-   Раньше стояло clamp(24px, 3vw, 32px) — отсюда «шрифт меньше».
-   nowrap держит «Статистика использования» в одну строку:
-   при 38 px это ~400 px, места в шапке хватает. */
-.report-title {
-    margin-bottom: var(--s-2);
-    font-family: var(--font-display);
-    font-size: clamp(28px, 3.4vw, 38px);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-}
-
 .report-sub {
     font-size: var(--t-md);
     line-height: 1.55;
@@ -81,8 +66,6 @@
 
 @media (max-width: 768px) {
     .report-header { flex-direction: column; align-items: stretch; }
-    /* на узком экране одна строка не влезает — разрешаем перенос */
-    .report-title { white-space: normal; }
     .report-actions { width: 100%; }
     .report-actions .btn { flex: 0 1 auto; }
     .report-empty { padding: var(--s-7) var(--s-4); }
@@ -111,6 +94,4 @@
     .report-table td,
     .report-table th { color: #000; border-color: #ccc; }
 }
-
-/* отступ как у .calendar-top-header */
 

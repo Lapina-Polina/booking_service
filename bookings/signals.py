@@ -54,8 +54,6 @@ def send_booking_notification(sender, instance, created, **kwargs):
                 fail_silently=False,
             )
         except Exception:
-            # Ошибка почты не должна ронять создание брони,
-            # но и глотать её молча нельзя — пишем в лог.
             logging.getLogger(__name__).exception(
                 'Не удалось отправить письмо о брони #%s', booking_pk
             )
