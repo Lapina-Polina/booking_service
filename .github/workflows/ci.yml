@@ -16,9 +16,6 @@ jobs:
           POSTGRES_DB: booking
           POSTGRES_USER: booking
           POSTGRES_PASSWORD: booking
-      # ниже этого числа тестов прогон падает — защита от «Ran 0 tests»
-      # при добавлении тестов подними значение
-      MIN_TESTS: '81'
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
@@ -33,6 +30,9 @@ jobs:
       POSTGRES_DB: booking
       POSTGRES_USER: booking
       POSTGRES_PASSWORD: booking
+      # минимальное число тестов: прогон падает, если их меньше
+      # (защита от «Ran 0 tests» при зелёном бейдже)
+      MIN_TESTS: '81'
 
     steps:
       - uses: actions/checkout@v4
