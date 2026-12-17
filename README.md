@@ -252,7 +252,7 @@ docker compose exec web python manage.py loaddata rooms.json
 **Запуск на PostgreSQL с хоста** (для отладки в IDE):
 
 ```bash
-cp .env.postgres.example .env
+cp .env.example .env   # и выставьте POSTGRES_HOST=localhost
 docker compose up -d db
 python manage.py migrate
 python manage.py runserver
