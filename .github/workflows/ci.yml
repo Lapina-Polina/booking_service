@@ -16,6 +16,9 @@ jobs:
           POSTGRES_DB: booking
           POSTGRES_USER: booking
           POSTGRES_PASSWORD: booking
+      # ниже этого числа тестов прогон падает — защита от «Ran 0 tests»
+      # при добавлении тестов подними значение
+      MIN_TESTS: '81'
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
@@ -53,6 +56,15 @@ jobs:
       - name: Django check
         run: python manage.py check
 
+      - name: Deploy check (DEBUG=0)
+        env:
+          DJANGO_DEBUG: '0'
+          DJANGO_USE_HTTPS: '1'
+          DJANGO_HSTS_SECONDS: '3600'
+          DJANGO_SECRET_KEY: 'ci-only-key-not-used-in-production-0123456789abcdefghij'
+          ALLOWED_HOSTS: 'localhost'
+        run: python manage.py check --deploy
+
       - name: Тесты
         run: |
           set -o pipefail
@@ -60,18 +72,29 @@ jobs:
             tail -40 /tmp/tests.log
             exit 1
           }
-          tail -5 /tmp/tests.log
+          tail -3 /tmp/tests.log
 
-      - name: Тесты действительно выполнились
+      - name: Итог тестов
         run: |
-          grep -qE '^Ran [1-9][0-9]* tests' /tmp/tests.log || {
-            echo "::error::Тесты не запустились или их нуль — см. лог шага «Тесты»"
-            tail -30 /tmp/tests.log
-            exit 1
-          }
+          COUNT=$(grep -oE '^Ran [0-9]+ tests' /tmp/tests.log | grep -oE '[0-9]+' | head -1)
+          {
+            echo "### Тесты"
+            echo ""
+            echo '```'
+            tail -3 /tmp/tests.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           grep -qx 'OK' /tmp/tests.log || {
-            echo "::error::Тесты не завершились с OK"
+            echo "::error::Тесты завершились не с OK"
             tail -30 /tmp/tests.log
             exit 1
           }
-          echo "Тестов выполнено: $(grep -oE '^Ran [0-9]+ tests' /tmp/tests.log)"
+          [ -n "$COUNT" ] || {
+            echo "::error::Django не выполнил ни одного теста"
+            exit 1
+          }
+          [ "$COUNT" -ge "$MIN_TESTS" ] || {
+            echo "::error::Ожидалось не меньше $MIN_TESTS тестов, выполнено $COUNT"
+            exit 1
+          }
+          echo "Выполнено тестов: $COUNT (минимум: $MIN_TESTS)"
