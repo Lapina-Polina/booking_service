@@ -4,6 +4,13 @@
 
 **Django 6 · PostgreSQL 16 · REST API · Docker**
 
+[![CI](https://github.com/Lapina-Polina/booking_service/actions/workflows/ci.yml/badge.svg)](https://github.com/Lapina-Polina/booking_service/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-6.1-0C4B33?logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-81%20passed-success)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
 Веб-приложение для управления переговорными пространствами: поиск свободной комнаты, бронирование, календарь занятости и отчётность.
 Главный акцент — целостность данных при одновременных бронированиях.
 

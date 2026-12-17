@@ -139,7 +139,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-/* <dialog> центрируется браузером именно через margin: auto */
 dialog { margin: auto; }
 
 html {
@@ -147,7 +146,6 @@ html {
     background-color: var(--bg-base);
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    /* якоря и skip-link не прячутся под липкой шапкой */
     scroll-padding-top: calc(var(--header-h) + var(--s-4));
 }
 
@@ -255,7 +253,6 @@ p.subtitle {
     color: var(--ink-subtle);
 }
 
-/* цифры в таблицах и таймлайне не «пляшут» */
 .tabular, .day-number, .chip-time,
 #start-picker button, #end-picker button,
 .card td { font-variant-numeric: tabular-nums; }
@@ -274,10 +271,7 @@ html::before {
         radial-gradient(90% 50% at 50% 112%, rgba(76, 141, 255, 0.035), transparent 72%);
 }
 
-/* Прожектор: градиент нарисован один раз, двигается только transform.
-   transition НЕ нужен: premium.js уже делает инерцию через lerp
-   в rAF. Двойное сглаживание (lerp + CSS transition) давало
-   отставание света от курсора на треть секунды. */
+/* Прожектор */
 html::after {
     content: '';
     position: fixed;
@@ -325,20 +319,6 @@ body::before {
 
 /* ================================================================
    ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ (Apple-like)
-   ----------------------------------------------------------------
-   Класс .js-reveal навешивает ТОЛЬКО JS (motion.js). Если скрипт
-   не выполнился — контент виден сразу, страница не может остаться
-   пустой.
-
-   Анимируются только opacity и transform: работа композитора,
-   ни одной перерисовки layout за кадр.
-
-   Ключ к ощущению плавности — не длительность, а:
-   • кривая ease-out-expo (мгновенный старт, длинный выдох);
-   • подъём всего на 26px (крупный сдвиг читается как «прыжок»);
-   • каскад 65ms между детьми группы;
-   • срабатывание чуть раньше, чем блок докатился до низа экрана
-     (rootMargin -80px в motion.js).
    ================================================================ */
 .js-reveal {
     opacity: 0;
