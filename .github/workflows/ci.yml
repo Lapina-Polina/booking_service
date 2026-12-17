@@ -56,7 +56,11 @@ jobs:
       - name: Тесты
         run: |
           set -o pipefail
-          python manage.py test bookings.tests -v 2 | tee /tmp/tests.log
+          python manage.py test bookings.tests -v 2 > /tmp/tests.log 2>&1 || {
+            tail -40 /tmp/tests.log
+            exit 1
+          }
+          tail -5 /tmp/tests.log
 
       - name: Тесты действительно выполнились
         run: |
@@ -70,4 +74,4 @@ jobs:
             tail -30 /tmp/tests.log
             exit 1
           }
-          echo "Тестов выполнено: $(grep -oE '^Ran [0-9]+' /tmp/tests.log)"
+          echo "Тестов выполнено: $(grep -oE '^Ran [0-9]+ tests' /tmp/tests.log)"
