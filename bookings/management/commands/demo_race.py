@@ -10,7 +10,8 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.test.utils import override_settings
 from django.db import connections
 from django.utils import timezone
 
@@ -18,10 +19,34 @@ from bookings.models import Booking, Room
 from bookings.services.booking_service import create_booking
 
 
+def _pick_free_slot(room):
+    """Ближайший свободный часовой слот завтра, 9:00-18:00 по Москве."""
+    from datetime import datetime, time as dtime
+
+    tz = timezone.get_current_timezone()
+    day = timezone.localdate() + timedelta(days=1)
+    for hour in range(9, 18):
+        start = timezone.make_aware(datetime.combine(day, dtime(hour, 0)), tz)
+        end = start + timedelta(hours=1)
+        busy = Booking.objects.filter(
+            room=room, status=Booking.STATUS_ACTIVE,
+            start_time__lt=end, end_time__gt=start,
+        ).exists()
+        if not busy:
+            return start, end
+    raise CommandError('Не нашлось свободного слота для демонстрации завтра.')
+
+
 class Command(BaseCommand):
     help = 'Проверяет, что параллельные бронирования одного слота не проходят'
 
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def handle(self, *args, **options):
+        if connections['default'].vendor != 'postgresql':
+            raise CommandError(
+                'demo_race требует PostgreSQL: на SQLite ExclusionConstraint '
+                'не создаётся, и гонка не защищена на уровне БД.'
+            )
         User = get_user_model()
         room = Room.objects.first()
         user = User.objects.filter(is_staff=False).first() or User.objects.first()
@@ -29,10 +54,7 @@ class Command(BaseCommand):
             self.stderr.write('Нужны хотя бы одна комната и один пользователь.')
             return
 
-        start = (timezone.now() + timedelta(days=1)).replace(
-            hour=10, minute=0, second=0, microsecond=0
-        )
-        end = start + timedelta(hours=1)
+        start, end = _pick_free_slot(room)
 
         results = []
         barrier = threading.Barrier(2)

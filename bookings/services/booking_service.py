@@ -34,9 +34,18 @@ def _lock(user_id, *room_ids):
 
 def _as_validation_error(exc):
     """ExclusionConstraint → ValidationError. Остальное пробрасываем."""
-    cause = getattr(exc, '__cause__', None) or exc
-    pgcode = getattr(cause, 'pgcode', None) or getattr(cause, 'sqlstate', None)
-    if pgcode == EXCLUSION_VIOLATION:
+    cur = exc
+    for _ in range(3):
+        if cur is None:
+            break
+        code = getattr(cur, 'pgcode', None) or getattr(cur, 'sqlstate', None)
+        if code == EXCLUSION_VIOLATION:
+            return ValidationError(
+                'Этот слот только что заняли. Выберите другое время.'
+            )
+        cur = getattr(cur, '__cause__', None)
+    # запасной признак — имя constraint из миграции 0005
+    if 'booking_no_overlap' in str(exc):
         return ValidationError(
             'Этот слот только что заняли. Выберите другое время.'
         )
@@ -70,11 +79,9 @@ def update_booking(booking, user=None, room=None, start_time=None,
     """Обновляет бронь. None = «не менять», "" для title = очистить."""
     target_room = room if room is not None else booking.room
     # блокируем и старую, и новую комнату: при переносе затрагиваются обе
-    _lock(
-        (user or booking.user).pk,
-        booking.room_id,
-        target_room.pk,
-    )
+    # Блокируем владельца брони, а не актора: правила лимита и
+    # «не в двух комнатах» проверяются именно для владельца.
+    _lock(booking.user_id, booking.room_id, target_room.pk)
 
     # Перечитываем строку под блокировкой: объект мог устареть
     # (бронь отменили в другой вкладке) — иначе save() вернёт её в active.

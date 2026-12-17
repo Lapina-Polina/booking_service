@@ -1,6 +1,6 @@
 """REST API: комнаты и бронирования.
 
-Все записи идут через bookings.services.booking_service — единый путь
+Все записи идут через bookings.services.booking_service единый путь
 для web и API (блокировки, транзакции, перевод IntegrityError в 400).
 """
 from datetime import datetime
@@ -21,7 +21,10 @@ from bookings.services.booking_service import (
     update_booking,
 )
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+
 from .serializers import BookingSerializer, RoomSerializer
+from .throttles import LoginRateThrottle
 
 
 def _as_drf_error(exc: DjangoValidationError):
@@ -29,7 +32,7 @@ def _as_drf_error(exc: DjangoValidationError):
     Django ValidationError → DRF 400.
 
     Нужно потому, что из perform_create() DRF не конвертирует
-    django.core.exceptions.ValidationError — он долетел бы как 500.
+    django.core.exceptions.ValidationError он долетел бы как 500.
     """
     if hasattr(exc, 'message_dict'):
         raise DRFValidationError(exc.message_dict) from exc
@@ -50,19 +53,16 @@ class RoomViewSet(viewsets.ReadOnlyModelViewSet):
         )
         params = self.request.query_params
 
-        # ?capacity_min=6
         capacity_min = params.get('capacity_min')
         if capacity_min and capacity_min.isdigit():
             qs = qs.filter(capacity__gte=int(capacity_min))
 
-        # ?amenities=1,3  — должны быть ВСЕ указанные удобства
         amenities = params.get('amenities')
         if amenities:
             ids = [int(x) for x in amenities.split(',') if x.strip().isdigit()]
             for amenity_id in ids:
                 qs = qs.filter(amenities__id=amenity_id)
 
-        # ?date=2026-12-01&start=10:00&end=12:00 — только свободные
         date_str, start_str, end_str = (
             params.get('date'), params.get('start'), params.get('end')
         )
@@ -146,3 +146,9 @@ class BookingViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         cancel_booking(self.get_object())
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ThrottledTokenObtainPairView(TokenObtainPairView):
+    """Выдача JWT с лимитом 5/мин на IP (scope='login') — антибрутфорс."""
+
+    throttle_classes = [LoginRateThrottle]

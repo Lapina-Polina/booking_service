@@ -20,14 +20,13 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'status', 'user']
 
     def validate(self, attrs):
-        # ЖЕСТКИЙ ФИКС: собираем объект из текущих данных + измененных полей (PATCH/PUT)
         if self.instance is not None:
             instance = Booking(
                 room=attrs.get('room', self.instance.room),
                 title=attrs.get('title', self.instance.title),
                 start_time=attrs.get('start_time', self.instance.start_time),
                 end_time=attrs.get('end_time', self.instance.end_time),
-                status=self.instance.status,  # ВАЖНО: сохраняем статус (например, cancelled)
+                status=self.instance.status,
                 user=self.instance.user,
             )
             instance.pk = self.instance.pk

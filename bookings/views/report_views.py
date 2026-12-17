@@ -15,6 +15,14 @@ from django.views.decorators.http import require_GET
 
 from bookings.selectors.report_selectors import get_room_usage_stats
 
+def _csv_safe(value):
+    """Защита от CSV-инъекций: Excel исполняет ячейки с = + - @ и табом."""
+    text = str(value)
+    if text[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
 
 @login_required
 @require_GET
@@ -65,7 +73,7 @@ def export_report_csv(request):
 
     for row in get_room_usage_stats():
         writer.writerow([
-            row["room_name"],
+            _csv_safe(row["room_name"]),
             row["booking_count"],
             row["total_hours"],
         ])

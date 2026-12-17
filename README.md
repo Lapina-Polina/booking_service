@@ -1,69 +1,52 @@
+<div align="center">
+
 # CORE — система бронирования переговорных комнат
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Django](https://img.shields.io/badge/Django-6.1-0C4B33)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+**Django 6 · PostgreSQL 16 · REST API · Docker**
 
-Веб-приложение для управления переговорными пространствами: поиск свободных комнат,
-создание и изменение броней, календарь занятости, отчётность по загрузке.
+Веб-приложение для управления переговорными пространствами: поиск свободной комнаты, бронирование, календарь занятости и отчётность.
+Главный акцент — целостность данных при одновременных бронированиях.
 
-Проект сделан на Django + PostgreSQL. Основной акцент — **целостность расписания
-при одновременных запросах**: два сотрудника не смогут занять один слот, даже если
-нажали «Забронировать» в одну и ту же секунду.
+[Возможности](#возможности) · [Как решается главная проблема](#как-решается-главная-проблема) · [Быстрый старт](#быстрый-старт) · [API](#rest-api) · [Тестирование](#тестирование)
 
-<p align="center">
-  <img src="docs/screenshot-main.png" width="49%" alt="Главная страница CORE">
-  <img src="docs/screenshot-calendar.png" width="49%" alt="Календарь занятости">
-</p>
+</div>
 
 ---
 
 ## Как решается главная проблема
 
-Бронирование переговорки кажется простой задачей — до момента, когда два запроса
-одновременно проверяют слот, оба видят «свободно» и оба вставляют запись.
-Защита построена на трёх уровнях, у каждого своя роль:
+Забронировать переговорку просто, пока два сотрудника не нажали «Забронировать» в одну и ту же секунду.
+CORE защищает слот на трёх уровнях, и каждый делает своё:
 
-| Уровень | Механизм | Что даёт |
+| Уровень | Что делает | Где |
 |---|---|---|
-| Транзакция | `select_for_update()` на строках **пользователя и комнаты** | сериализует конкурентные запросы: второй ждёт коммита первого |
-| База данных | `ExclusionConstraint` (`tstzrange && tstzrange`) | окончательная гарантия: пересечение не попадёт в БД ни при каком коде |
-| Приложение | `Booking.clean()` → `full_clean()` | понятная ошибка пользователю до обращения к БД |
+| `select_for_update` | сериализует конкурентные запросы: второй ждёт коммита первого | `services/booking_service.py` |
+| `ExclusionConstraint` | окончательная гарантия в БД: пересечение не вставится физически | миграция `0005` |
+| `Booking.clean()` | быстрая обратная связь пользователю и все бизнес-правила | `models.py` |
 
-Блокируются две строки, а не одна:
+Блокируются **две** строки — пользователь и комната, в фиксированном порядке `user → sorted(rooms)`:
 
-- **комната** — ловит пересечения по слоту (и дублирует constraint);
-- **пользователь** — правила «не более 3 броней в день» и «не быть в двух комнатах
-  одновременно» constraint поймать не может: `room_id` у броней разный.
-
-Порядок блокировок фиксирован — `user → sorted(rooms)`, иначе два встречных запроса
-дают дедлок.
+- комната ловит пересечения по расписанию;
+- пользователь — правила «не более 3 броней в день» и «не в двух комнатах одновременно»,
+  которые constraint поймать не может: у броней разный `room_id`;
+- фиксированный порядок блокировок исключает дедлок двух встречных запросов.
 
 ```python
 @transaction.atomic
 def create_booking(user, room, start_time, end_time, title=None):
-    _lock(user.pk, room.pk)          # user → room, фиксированный порядок
+    _lock(user.pk, room.pk)                 # user -> room, без дедлоков
     try:
-        with transaction.atomic():   # savepoint: ловим IntegrityError, не ломая транзакцию
-            return Booking.objects.create(
+        with transaction.atomic():          # savepoint: ловим IntegrityError, не ломая транзакцию
+            return Booking.objects.create(  # save() -> full_clean() -> бизнес-правила
                 user=user, room=room,
                 start_time=start_time, end_time=end_time,
                 title=title or "", status=Booking.STATUS_ACTIVE,
             )
     except IntegrityError as exc:
-        translated = _as_validation_error(exc)   # SQLSTATE 23P01 → ValidationError
-        if translated is None:
-            raise
-        raise translated from exc
+        if _sqlstate(exc) == '23P01':       # exclusion_violation
+            raise ValidationError('Этот слот только что заняли. Выберите другое время.')
+        raise
 ```
-
-`savepoint` обязателен: после `IntegrityError` транзакция PostgreSQL переходит в
-состояние abort, и любой следующий запрос падает. Вложенный `atomic()` позволяет
-перевести ошибку в `ValidationError` (HTTP 400), а не в 500.
-
-Constraint в БД:
 
 ```sql
 ALTER TABLE bookings_booking
@@ -74,102 +57,71 @@ EXCLUDE USING gist (
 ) WHERE (status = 'active');
 ```
 
-Требует расширения `btree_gist` — создаётся init-скриптом
-`docker/postgres-init/01-extensions.sql`.
+Требуется расширение `btree_gist` — создаётся в `docker/postgres-init/01-extensions.sql`.
 
-> **SQLite vs PostgreSQL.** На SQLite `ExclusionConstraint` не создаётся, тесты
-> `test_exclusion.py` пропускаются (`connection.vendor != 'postgresql'`), а защита
-> остаётся только прикладной. Для полного прогона нужен PostgreSQL. При `DEBUG=0`
-> без `POSTGRES_HOST` приложение не стартует — чтобы «зелёные тесты на SQLite»
-> не создавали ложного впечатления.
+> **SQLite vs PostgreSQL.** На SQLite `ExclusionConstraint` не создаётся: тесты `test_exclusion.py`
+> пропускаются, остаётся только прикладная проверка. При `DEBUG=0` без `POSTGRES_HOST`
+> приложение не стартует, в dev — печатает `RuntimeWarning`.
 
 ---
 
 ## Возможности
 
 **Комнаты**
-- каталог с фото, вместимостью, расположением, оборудованием;
-- фильтры по вместимости и оборудованию;
-- поиск свободных комнат на дату и интервал.
+Каталог с фото, вместимостью, расположением и оборудованием · фильтры по вместимости и удобствам · поиск свободных на интервал.
 
 **Бронирования**
-- создание, редактирование (в том числе перенос в другую комнату), отмена (soft delete);
-- бизнес-правила в одном месте — `Booking.clean()`;
-- email-подтверждение через `transaction.on_commit()` — письмо не уйдёт о брони,
-  которая откатилась;
-- идемпотентные напоминания за 15 минут (`reminder_sent_at`).
+Создание, редактирование (в том числе перенос в другую комнату), отмена через soft delete · автоматическая проверка бизнес-правил · email-подтверждение после коммита · идемпотентные напоминания за 15 минут.
 
 **Календарь**
-- сетка месяца с навигацией ← →;
-- пользователь видит свои брони, staff — все;
-- в дневной ленте комнат чужие встречи показываются как «Занято».
+Сетка по месяцам с навигацией · staff видит все брони и названия, пользователь — свои · в дневной ленте чужие встречи отображаются как «Занято».
 
 **Отчётность**
-- статистика использования комнат за месяц (количество броней, часы);
-- экспорт CSV (`utf-8-sig`, разделитель `;`) — открывается в русском Excel.
+Статистика загрузки комнат за месяц · экспорт CSV (`utf-8-sig`, `;`) — открывается в русском Excel без настройки.
 
 **Дополнительно**
-- авторизация, регистрация, восстановление пароля;
-- роли: обычный пользователь / staff;
-- REST API + JWT (SimpleJWT), throttling на `/api/token/` — 5/мин;
-- OpenAPI-схема и Swagger UI (`/api/docs/`);
-- health-check `/healthz/` для Docker;
-- ссылка на предзаполненное событие Google Calendar;
-- админ-панель Django.
+Авторизация и регистрация · роли (staff) · REST API + JWT · throttling (`/api/token/` — 5/мин) · OpenAPI и Swagger UI · `/healthz/` для Docker · ссылка «добавить в Google Calendar» · админка Django.
 
 ---
 
 ## Интерфейс
 
-<p align="center">
-  <img src="docs/screenshot-rooms.png" width="49%" alt="Каталог переговорных комнат">
-  <img src="docs/screenshot-form.png" width="49%" alt="Создание бронирования">
-</p>
-<p align="center"><sub><b>Слева:</b> каталог комнат с фильтрами · <b>Справа:</b> форма бронирования</sub></p>
+<div align="center">
 
-<p align="center">
-  <img src="docs/screenshot-schedule.png" width="49%" alt="Расписание дня">
-  <img src="docs/screenshot-edit.png" width="49%" alt="Редактирование брони">
-</p>
-<p align="center"><sub><b>Слева:</b> расписание дня, чужие встречи — «Занято» · <b>Справа:</b> редактирование брони</sub></p>
+<img src="docs/screenshot-main.png" width="49%">
+<img src="docs/screenshot-calendar.png" width="49%">
 
-<p align="center">
-  <img src="docs/screenshot-report.png" width="49%" alt="Отчёт по загрузке комнат">
-  <img src="docs/screenshot-gallery.png" width="49%" alt="Фотогалерея комнат">
-</p>
-<p align="center"><sub><b>Слева:</b> отчёт по загрузке комнат + экспорт CSV · <b>Справа:</b> фотогалерея</sub></p>
+*Главная страница и календарь занятости*
 
-<p align="center">
-  <img src="docs/screenshot-auth.png" width="49%" alt="Вход в систему">
-</p>
-<p align="center"><sub>Вход и регистрация</sub></p>
+<img src="docs/screenshot-rooms.png" width="49%">
+<img src="docs/screenshot-form.png" width="49%">
+
+*Каталог с фильтрами и создание брони*
+
+<img src="docs/screenshot-schedule.png" width="49%">
+<img src="docs/screenshot-report.png" width="49%">
+
+*Расписание дня и отчёт по загрузке*
+
+<img src="docs/screenshot-gallery.png" width="49%">
+<img src="docs/screenshot-auth.png" width="49%">
+
+*Фотогалерея комнат и вход в систему*
+
+</div>
 
 ### Мобильная версия
 
-<p align="center">
-  <img src="docs/screenshot-mobile.png" width="26%" alt="Мобильная версия">
-</p>
+<div align="center">
 
----
+<img src="docs/screenshot-mobile-1.png" width="24%">
+<img src="docs/screenshot-mobile-2.png" width="24%">
+<img src="docs/screenshot-mobile-3.png" width="24%">
+<img src="docs/screenshot-mobile-4.png" width="24%">
 
-## Соответствие требованиям ТЗ
+*Главная · Календарь · Создание брони · «Сегодня»: шкала дня и фильтры*
 
-| Требование | Реализация | Где |
-|---|---|---|
-| Просмотр списка переговорных комнат | каталог, фильтры, карточки с фото | `views/room_views.py`, `GET /api/rooms/` |
-| Создание нового бронирования | форма + API, единый сервис | `services/booking_service.create_booking` |
-| Изменение и отмена бронирований | edit + soft delete, идемпотентная отмена | `update_booking`, `cancel_booking` |
-| Проверка пересечения интервалов | `clean()` + `select_for_update` + `ExclusionConstraint` | `models.py`, миграция `0005` |
-| Отображение календаря бронирования | сетка месяца, навигация | `views/calendar_views.py`, `calendar.html` |
-| Поиск свободных переговорных комнат | фильтр по занятости на интервал | `selectors.get_busy_room_ids`, `GET /api/rooms/?date=…` |
-| Хранение информации о пользователях и бронях | Django ORM, `Booking`, `Room`, `Amenity` | `models.py` |
-| Формирование отчётов по использованию | агрегация за месяц + CSV | `selectors/report_selectors.py`, `views/report_views.py` |
-| Доп.: система авторизации | логин, регистрация, сброс пароля | `views/auth_views.py` |
-| Доп.: роли сотрудников и администраторов | `is_staff` | `_get_user_bookings()`, `get_queryset()` API |
-| Доп.: уведомления о предстоящих встречах | email + `send_reminders` | `signals.py`, `management/commands/send_reminders.py` |
-| Доп.: интеграция с календарём | ссылка на событие Google Calendar | `views/booking_views.add_to_google_calendar` |
-| Доп.: статистика использования | отчёт по комнатам за месяц | `selectors/report_selectors.py` |
-| Доп.: экспорт отчётов в CSV | UTF-8 BOM, `;` | `views/report_views.py` |
+</div>
 
 ---
 
@@ -177,22 +129,41 @@ EXCLUDE USING gist (
 
 | Правило | Описание |
 |---|---|
-| Отсутствие пересечений | одна комната — максимум одна активная бронь на интервал |
-| Длительность | не более 4 часов (`MAX_BOOKING_HOURS`) |
-| Прошедшее время | нельзя бронировать в прошлом; правка идущей встречи разрешена |
-| Полночь | бронь не может пересекать полночь (сравнение по локальной дате) |
-| Лимит в день | не более 3 броней в день (`MAX_BOOKINGS_PER_DAY`), по локальной дате |
-| Две комнаты сразу | пользователь не может быть в двух комнатах в одно время |
-| Редактирование | сама редактируемая бронь исключается из проверок |
-| Отмена | отменённые брони не блокируют интервал |
+| Отсутствие пересечений | одна комната — максимум одно активное бронирование на интервал |
+| Длительность | не более 4 часов |
+| Прошедшее время | нельзя бронировать в прошлом (редактирование идущей встречи разрешено) |
+| Границы суток | бронь не может пересекать полночь по локальному времени |
+| Лимит пользователя | не более 3 броней в день по локальной дате (`Europe/Moscow`) |
+| Одновременные встречи | пользователь не может быть в двух комнатах сразу |
+| Редактирование | сама изменяемая бронь исключается из проверок |
+| Отмена | отменённые брони не блокируют интервал и не попадают в отчёты |
 
-Все правила живут в `Booking.clean()` и вызываются из `ModelForm.is_valid()`,
-`BookingSerializer.validate()` и `Booking.save()` → `full_clean()`. Сервисный слой
-проверки не дублирует — только транзакции и блокировки.
+Все правила живут в `Booking.clean()` — одном месте для web, API и management-команд.
+Он вызывается из `ModelForm.is_valid()`, `BookingSerializer.validate()` и `Booking.save() → full_clean()`.
+Сервисный слой проверки не дублирует — только транзакции, блокировки и перевод ошибки БД в `ValidationError` (400, а не 500).
 
 ---
 
-## Стек
+## Соответствие ТЗ
+
+| Требование | Реализация |
+|---|---|
+| Просмотр списка комнат | каталог + фильтры, `views/room_views.py`, `GET /api/rooms/` |
+| Создание бронирования | форма + `POST /api/bookings/`, `services/booking_service.py` |
+| Изменение и отмена | `edit_booking`, `cancel_booking` (soft delete, идемпотентна) |
+| Проверка пересечений | `Booking.clean()` + `select_for_update` + `ExclusionConstraint` |
+| Календарь бронирования | `views/calendar_views.py`, сетка месяца |
+| Поиск свободных комнат | `availability_service`, `GET /api/rooms/?date=&start=&end=` |
+| Хранение пользователей и броней | Django ORM, `Booking`, `Room`, `Amenity` |
+| Отчёты по использованию | `selectors/report_selectors.py`, `/report/` |
+| Авторизация, роли | `views/auth_views.py`, staff-доступ |
+| Уведомления | `signals.py` (`transaction.on_commit`), `send_reminders` |
+| Интеграция с календарём | `add_to_google_calendar` — ссылка на предзаполненное событие |
+| Статистика, экспорт | `report_selectors`, CSV `utf-8-sig;` |
+
+---
+
+## Технологический стек
 
 | Компонент | Технологии |
 |---|---|
@@ -200,51 +171,49 @@ EXCLUDE USING gist (
 | Backend | Django 6.1 |
 | REST API | Django REST Framework 3.18, SimpleJWT 5.3 |
 | OpenAPI | drf-spectacular |
-| БД | PostgreSQL 16 |
-| Фронтенд | Django Templates, CSS, JavaScript |
-| Статика | WhiteNoise + Nginx 1.27 |
-| WSGI | Gunicorn 23 |
+| БД | PostgreSQL 16 (+ `btree_gist`) |
+| Стили / интерактив | CSS, JavaScript (без фреймворков) |
+| Production | Gunicorn 23, Nginx 1.27, WhiteNoise |
 | Контейнеризация | Docker, Docker Compose |
-| Тесты | Django TestCase / TransactionTestCase (80 тестов) |
+| Тестирование | Django TestCase, TransactionTestCase |
 
 ---
 
 ## Архитектура
 
+CQRS-lite: `selectors/` — только чтение, `services/` — только запись. Бизнес-логика не в HTTP-обработчиках.
+
 ```
 booking_service/
 ├── bookings/
-│   ├── api/                     # REST API: serializers, views, throttles, urls
-│   ├── fixtures/                # rooms.json, amenities.json
-│   ├── management/commands/     # send_reminders.py, demo_race.py
-│   ├── migrations/              # 0001–0009
-│   ├── selectors/               # только чтение: booking, report, room, dayrail
-│   ├── services/                # только запись: booking_service, availability_service
-│   ├── views/                   # тонкие HTTP-обработчики
-│   ├── tests/                   # 80 тестов
-│   ├── static/bookings/         # CSS, JS, изображения
-│   ├── templates/bookings/      # шаблоны
-│   ├── admin.py  apps.py  forms.py  models.py  signals.py  urls.py
-├── config/                      # settings.py, urls.py, wsgi.py, asgi.py
-├── docker/postgres-init/        # 01-extensions.sql (btree_gist), 02-app-user.sql
-├── docs/                        # скриншоты, TROUBLESHOOTING.md
-├── docker-compose.yml           # nginx + web + db (+ reminders)
-├── Dockerfile  entrypoint.sh  nginx.conf
-├── requirements.txt  manage.py  README.md
+│   ├── api/                  # DRF: serializers, views, throttles, urls
+│   ├── selectors/            # чтение: booking, room, report, dayrail
+│   ├── services/             # запись: booking_service, availability_service
+│   ├── views/                # HTTP: room, booking, calendar, report, auth, health
+│   ├── management/commands/  # send_reminders, demo_race
+│   ├── tests/                # 80 тестов
+│   ├── migrations/           # 0001–0009
+│   ├── models.py             # Room, Booking, Amenity — все правила в Booking.clean()
+│   ├── forms.py · signals.py · admin.py · urls.py
+│   ├── static/bookings/      # CSS, JS, изображения
+│   └── templates/bookings/   # Django-шаблоны
+├── config/                   # settings, urls, wsgi, asgi
+├── docker/postgres-init/     # 01-extensions.sql, 02-app-user.sql
+├── docs/                     # скриншоты, TROUBLESHOOTING.md
+├── Dockerfile · docker-compose.yml · nginx.conf · entrypoint.sh
+└── requirements.txt
 ```
 
-Принципы:
+**Ключевые решения**
 
-- **CQRS-lite** — `selectors/` только читают, `services/` только пишут.
-- **Один источник правды** — бизнес-правила в `Booking.clean()`.
-- **Тонкие вьюхи** — разбор запроса, вызов сервиса, ответ.
-- **События после коммита** — уведомления через `transaction.on_commit()`.
+- `transaction.on_commit()` — письмо не уйдёт о брони, которая откатилась.
+- `reminder_sent_at` — идемпотентность напоминаний; при ошибке поле не ставится, попытка повторится.
+- Отчёты считаются в Python с клиппингом по границам периода — одинаковый результат на SQLite и PostgreSQL.
+- Чужой объект → 404, а не 403: существование чужой брони не раскрывается.
 
 ---
 
 ## Быстрый старт
-
-Нужны только Git, Docker и Docker Compose v2.
 
 ```bash
 git clone https://github.com/Lapina-Polina/booking_service.git
@@ -252,19 +221,20 @@ cd booking_service
 cp .env.example .env
 docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
-```
-
-Приложение — http://localhost/ · админка — http://localhost/admin/ ·
-API — http://localhost/api/ · Swagger — http://localhost/api/docs/
-
-Демо-данные (опционально, на чистой БД):
-
-```bash
 docker compose exec web python manage.py loaddata rooms.json
-docker compose exec web python manage.py loaddata amenities.json
 ```
 
-### Запуск на PostgreSQL с хоста
+| Ресурс | Адрес |
+|---|---|
+| Веб-приложение | http://localhost/ |
+| Админка | http://localhost/admin/ |
+| REST API | http://localhost/api/ |
+| Swagger UI | http://localhost/api/docs/ |
+| Health-check | http://localhost/healthz/ |
+
+Требуется только Docker и Docker Compose v2 — Python и PostgreSQL на хосте не нужны.
+
+**Запуск на PostgreSQL с хоста** (для отладки в IDE):
 
 ```bash
 cp .env.postgres.example .env
@@ -273,45 +243,46 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-### Переменные окружения
+**Демонстрация конкурентности** (только PostgreSQL):
+
+```bash
+docker compose exec web python manage.py demo_race
+```
+
+Два параллельных запроса на один слот: создаётся ровно одна бронь, второй получает отказ.
+
+### Настройка окружения
 
 | Переменная | Назначение | Пример |
 |---|---|---|
 | `DJANGO_SECRET_KEY` | секретный ключ Django | сгенерированное значение |
 | `DJANGO_DEBUG` | режим отладки | `1` / `0` |
 | `DJANGO_ALLOWED_HOSTS` | разрешённые хосты | `localhost,127.0.0.1` |
-| `DJANGO_USE_HTTPS` | HTTPS-редиректы и secure cookies | `0` / `1` |
-| `DJANGO_HSTS_SECONDS` | HSTS TTL (0 — выключен) | `0` |
-| `POSTGRES_HOST` | хост БД (пусто — SQLite) | `db` / `localhost` |
-| `POSTGRES_PORT` | порт БД | `5432` |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | доступ к БД | `booking` |
+| `DJANGO_USE_HTTPS` | secure cookies, HSTS, SSL-редирект | `0` / `1` |
+| `DJANGO_HSTS_SECONDS` | HSTS TTL | `0` / `31536000` |
+| `POSTGRES_HOST` | хост БД (пусто → SQLite) | `db` / `localhost` |
+| `POSTGRES_*` | БД, пользователь, пароль, порт | `booking` |
 | `EMAIL_BACKEND` | бэкенд почты | `console` / `smtp.EmailBackend` |
-| `MAX_BOOKING_HOURS` | максимальная длительность | `4` |
+| `MAX_BOOKING_HOURS` | лимит длительности | `4` |
 | `MAX_BOOKINGS_PER_DAY` | лимит броней в день | `3` |
 
-Production-чек-лист: сгенерировать `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, указать
-домен в `DJANGO_ALLOWED_HOSTS`, заменить дефолтный пароль PostgreSQL, настроить SMTP,
-включить `DJANGO_USE_HTTPS=1` (после TLS-терминатора) и затем `DJANGO_HSTS_SECONDS`.
+⚠️ `DJANGO_USE_HTTPS=1` без TLS-терминатора даёт бесконечный редирект 301. Для локального запуска — `0`.
 
 ---
 
 ## REST API
 
-Префикс — `/api/`.
-
 | Метод | Endpoint | Назначение | Права |
 |---|---|---|---|
-| GET | `/api/rooms/` | список комнат, фильтры, поиск свободных | аноним |
+| GET | `/api/rooms/` | список комнат (+ фильтры, поиск свободных) | аноним |
 | GET | `/api/bookings/` | список броней | авторизованный |
 | POST | `/api/bookings/` | создать бронь | авторизованный |
 | PATCH | `/api/bookings/<id>/` | изменить | владелец / staff |
 | DELETE | `/api/bookings/<id>/` | отменить (soft) | владелец / staff |
 | POST | `/api/bookings/<id>/cancel/` | отменить идемпотентно | владелец / staff |
-| POST | `/api/token/` | JWT | rate limit 5/мин |
+| POST | `/api/token/` | JWT (throttle 5/мин) | — |
 | POST | `/api/token/refresh/` | обновить access | — |
-| GET | `/api/schema/` | OpenAPI-схема | публичный |
-| GET | `/api/docs/` | Swagger UI | публичный |
-| GET | `/healthz/` | health-check | публичный |
+| GET | `/api/schema/` · `/api/docs/` | OpenAPI · Swagger UI | публично |
 
 ```bash
 curl -X POST http://localhost/api/token/ \
@@ -321,75 +292,66 @@ curl -X POST http://localhost/api/token/ \
 curl http://localhost/api/bookings/ -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
-Нарушение правил → `400` с описанием по полям:
+Ошибка бизнес-логики → 400 с привязкой к полю:
 
 ```json
-{
-  "start_time": ["Нельзя бронировать на прошедшее время."]
-}
+{"start_time": ["Нельзя бронировать на прошедшее время."]}
 ```
 
-Конкурентный конфликт (слот заняли между проверкой и INSERT) → `400` с общей
-ошибкой; финально ловится `ExclusionConstraint` и переводится сервисом.
+Поиск свободных комнат: `GET /api/rooms/?date=2026-12-20&start=10:00&end=12:00&capacity_min=6&amenities=1,3`
 
 ---
 
 ## Тестирование
 
+80 тестов в `bookings/tests/`. На PostgreSQL:
+
 ```bash
 docker compose run --rm web python manage.py test bookings.tests -v 2
 ```
 
-80 тестов: модели и бизнес-правила, пересечения, лимиты, часовые пояса, views,
-REST API, JWT и throttling, сигналы, календарь, отчёты и CSV, приватность,
-health-check, `ExclusionConstraint`.
-
-Два теста на constraint пропускаются без PostgreSQL (на SQLite их нет физически).
-На PostgreSQL проходят все, включая конкурентный:
-
 ```
-bookings.tests.test_models.BookingConcurrencyTests
-    .test_parallel_booking_same_slot_creates_one ... ok
+Ran 80 tests in 59s
+OK
 ```
 
-### Демонстрация гонки руками
+На SQLite часть тестов пропускается (`skipped=2`) — это тесты `ExclusionConstraint`.
 
-```bash
-docker compose exec web python manage.py demo_race
-```
-
-Два параллельных запроса на один слот: один создаёт бронь, второй получает отказ.
-Требует PostgreSQL.
+| Область | Что проверяется |
+|---|---|
+| Модели | интервалы, лимиты, пересечения по комнате и пользователю, таймзона (МСК vs UTC) |
+| Конкурентность | `TransactionTestCase` + два потока на один слот → ровно одна бронь |
+| PostgreSQL | `ExclusionConstraint` в обход Python-валидации (`bulk_create`) |
+| Views | сценарии: форма, поиск, редактирование, отмена, права |
+| REST API | CRUD, права, JWT, throttling, коды ошибок |
+| Календарь, отчёты | сетка, навигация, видимость, CSV, границы периода |
+| Уведомления | отправка письма только после коммита |
 
 ---
 
 ## Безопасность
 
-- сессии для web, JWT для API (access 1 ч, refresh 7 дней);
-- CSRF-защита форм;
-- чужой объект → `404`, а не `403` (не раскрываем существование);
-- валидация на уровне модели + целостность на уровне БД;
-- rate limiting: логин 5/мин, аноним 30/мин, пользователь 120/мин;
-- минимальные привилегии в БД: приложение работает под ролью `booking`, не `postgres`;
-- секреты в env: `.env` не коммитится, `.env.example` проверяется на плейсхолдеры;
-- HTTPS-режим через `DJANGO_USE_HTTPS` (secure cookies, HSTS, SSL-редирект);
-- приватность: чужие названия встреч → «Занято».
+- Сессионная аутентификация (web) и JWT (API: access 1 ч, refresh 7 дней).
+- CSRF-защита форм, чужой объект → 404.
+- Throttling: логин 5/мин/IP, аноним 30/мин, пользователь 120/мин.
+- Секреты только через env, `.env` не коммитится; при `DEBUG=0` плейсхолдеры и короткий `SECRET_KEY` считаются ошибкой конфигурации.
+- Минимальные привилегии БД: приложение работает под `booking`, не под `postgres`.
+- Пароли — стандартный хешер Django. Приватность: чужие названия встреч → «Занято».
 
 ---
 
 ## Известные ограничения
 
-- консольный email-бэкенд в dev, для реальной отправки — SMTP через `.env`;
-- напоминания требуют планировщика: `*/15 * * * * python manage.py send_reminders`;
-- Google Calendar — только ссылка на событие, двусторонней синхронизации нет;
-- `ExclusionConstraint` и `btree_gist` — только PostgreSQL;
-- отчётная агрегация в Python: при десятках тысяч строк стоит `iterator(chunk_size=…)`
-  или `Sum(interval)` с пометкой «PostgreSQL-only».
-
-Проблемы запуска и их решения — в [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+- Консольный email-бэкенд в dev; для реальной отправки — SMTP через `.env`.
+- Напоминания требуют внешнего планировщика (cron / systemd timer, раз в 15 минут).
+- Google Calendar — только предзаполнение события, двусторонней синхронизации нет.
+- `ExclusionConstraint` и `btree_gist` — только PostgreSQL; на SQLite действует прикладная проверка.
+- Отчётная агрегация в Python: при десятках тысяч строк стоит `iterator(chunk_size=...)`.
 
 ---
 
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
+
+Учебный проект в рамках VK Education Projects.

@@ -263,10 +263,13 @@ else:
 # ===========================================================================
 # 11. КЭШИРОВАНИЕ
 # ===========================================================================
+# FileBasedCache: общий для всех воркеров gunicorn.
+# LocMemCache не подходит — счётчики троттлинга жили бы в каждом
+# процессе отдельно, и лимит умножался бы на число воркеров.
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'core-cache',
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': '/tmp/core-cache',
     }
 }
 

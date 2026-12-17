@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
@@ -95,6 +96,8 @@ def room_list(request):
                 busy_room_ids = get_busy_room_ids(slot_start, slot_end)
                 rooms = rooms.exclude(id__in=busy_room_ids)
                 search_time_active = True
+            else:
+                messages.warning(request, "Время окончания должно быть позже начала.")
         except ValueError:
             # Некорректный формат времени — фильтр по слотам не применяем.
             pass
@@ -140,7 +143,7 @@ def room_list(request):
                     "status": "error",
                     "message": "Войдите, чтобы забронировать.",
                 })
-            return redirect("login")
+            return redirect(f"{reverse('login')}?next={request.path}")
 
         form = BookingForm(
             request.POST,

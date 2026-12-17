@@ -63,8 +63,9 @@ def get_dayrail_context(target_date, user=None, rooms=None, bookings=None):
         rooms       — готовый список комнат (иначе берём все из БД);
         bookings    — готовый список броней дня (иначе выбираем сами).
 
-    rooms и bookings передаются из view, чтобы не делать те же запросы
-    второй раз: room_list уже загрузил и комнаты, и брони дня.
+    bookings обычно передаются из view (брони дня уже загружены для
+    карточек). rooms не передаются — блок показывает занятость ВСЕХ
+    комнат, независимо от фильтров каталога.
 
     Возвращает dict с ключами dayrail_* и date_label / free_count /
     total_count / next_window / now_pct — шаблон понимает их напрямую.

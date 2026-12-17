@@ -40,10 +40,12 @@ class RoomAdmin(admin.ModelAdmin):
 # =====================================================================
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ('room', 'title', 'start_time', 'end_time', 'status', 'user')
+    list_display = ('room', 'title', 'start_time', 'end_time', 'status', 'user', 'reminder_sent_at')
     list_filter = ('status', 'room')
     search_fields = ('title', 'user__username')
     date_hierarchy = 'start_time'
+    list_select_related = ('room', 'user')
+    readonly_fields = ('created_at', 'reminder_sent_at')
 
     # Автодополнение полей (работает, если в RoomAdmin и UserAdmin задан search_fields)
     autocomplete_fields = ('room', 'user')

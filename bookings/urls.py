@@ -10,6 +10,8 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
+from .views.auth_views import ThrottledLoginView
+
 from .views import (
     auth_views as reg_views,
     booking_views,
@@ -22,7 +24,7 @@ from .views import (
 # Стандартные Django-view для логина/логаута. Вынесены в константы,
 # чтобы при необходимости кастомизации (form_class, redirect_authenticated_user,
 # extra_context) правка была в одном месте, а не в списке urlpatterns.
-login_view = auth_views.LoginView.as_view(template_name="bookings/login.html")
+login_view = ThrottledLoginView.as_view(template_name="bookings/login.html")
 logout_view = auth_views.LogoutView.as_view(next_page="room_list")
 
 

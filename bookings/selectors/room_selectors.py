@@ -38,9 +38,18 @@ def get_filtered_rooms(capacity_range=None, amenity_ids=None):
 
     # Фильтр по оборудованию (Логика "И" — должны быть ВСЕ выбранные)
     if amenity_ids:
-        for amenity_id in amenity_ids:
+        # id приходят из GET как строки: '?amenities=1&amenities=abc'
+        # должно мусор отбрасывать, а не падать с ValueError (500).
+        cleaned = []
+        for raw in amenity_ids:
+            try:
+                cleaned.append(int(raw))
+            except (TypeError, ValueError):
+                continue
+        for amenity_id in cleaned:
             rooms = rooms.filter(amenities__id=amenity_id)
-        rooms = rooms.distinct()
+        if cleaned:
+            rooms = rooms.distinct()
 
     # Фильтр по вместимости
     if capacity_range == "small":

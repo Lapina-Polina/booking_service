@@ -25,6 +25,11 @@ class RoomListViewTests(TestCase):
         self.room = Room.objects.create(name='R1', capacity=4)
         self.room2 = Room.objects.create(name='R2', capacity=10)
 
+    def test_garbage_amenity_id_does_not_500(self):
+        """?amenities=abc не должен ронять каталог (ValueError -> 500)."""
+        resp = self.client.get("/", {"amenities": "abc"})
+        self.assertEqual(resp.status_code, 200)
+
     def test_get_renders_rooms(self):
         response = self.client.get(reverse('room_list'))
         self.assertEqual(response.status_code, 200)
